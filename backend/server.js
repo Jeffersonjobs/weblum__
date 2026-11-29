@@ -4,7 +4,7 @@
    - Sirve el sitio  (oncecatorce.com)
    - API de reservas (POST /api/reservas, pública)
    - Panel           (panel.oncecatorce.com  o  /panel en el dominio principal)
-       login: usuario  oncecatorce   clave  1114
+       login: credenciales en backend/.env (PANEL_USER / PANEL_PASS)
    Uso:  node server.js          (PORT por env, default 3106)
    ========================================================================== */
 'use strict';
@@ -21,8 +21,6 @@ const RESERVAS_FILE = path.join(DATA_DIR, 'reservas.json');
 const SECRET_FILE = path.join(DATA_DIR, 'session.key');
 
 const PORT = Number(process.env.PORT || process.argv[2] || 3106);
-const PANEL_USER = 'oncecatorce';
-const PANEL_PASS = '1114';
 const SESSION_MS = 12 * 60 * 60 * 1000; // 12 horas de sesión
 const MAX_BODY = 64 * 1024;
 const MAX_DIAS_ADELANTO = 60;
@@ -56,28 +54,36 @@ function saveReservas() {
   } catch (e) { console.error('[reservas] no se pudo guardar:', e.message); }
 }
 
-/* --------------------------------------------------------------- supabase */
-/* Base de datos principal (PostgREST). Si no hay credenciales o se cae la
-   conexión, el servidor sigue funcionando con el respaldo local JSON. */
+/* ----------------------------------------------------------- configuración */
+/* Credenciales del panel y de Supabase: backend/.env (y backend/data/.env).
+   Las variables de entorno del sistema tienen prioridad sobre los archivos. */
 const SUPA = { url: '', key: '' };
 
-function cargarConfigSupabase() {
-  const leer = archivo => {
-    try {
-      fs.readFileSync(archivo, 'utf8').split(/\r?\n/).forEach(linea => {
-        const m = linea.match(/^\s*([A-Za-z0-9_]+)\s*=\s*(.*)$/);
-        if (!m) return;
-        const clave = m[1].toUpperCase();
-        const valor = m[2].trim().replace(/^["']|["']$/g, '');
-        if (clave === 'SUPABASE_URL') SUPA.url = valor.replace(/\/+$/, '');
-        if (clave === 'SUPABASE_KEY') SUPA.key = valor;
-      });
-    } catch (e) { /* sin archivo: sigue con las variables de entorno */ }
-  };
-  leer(path.join(DATA_DIR, '.env'));
-  if (!SUPA.url) SUPA.url = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
-  if (!SUPA.key) SUPA.key = String(process.env.SUPABASE_KEY || '');
+function leerEnv(archivo) {
+  try {
+    fs.readFileSync(archivo, 'utf8').split(/\r?\n/).forEach(linea => {
+      const m = linea.match(/^\s*([A-Za-z0-9_]+)\s*=\s*(.*)$/);
+      if (!m) return;
+      const clave = m[1].toUpperCase();
+      if (process.env[clave] !== undefined) return;
+      process.env[clave] = m[2].trim().replace(/^["']|["']$/g, '');
+    });
+  } catch (e) { /* sin archivo: se usan las variables del entorno */ }
+}
+
+function cargarConfig() {
+  leerEnv(path.join(DATA_DIR, '.env')); // Supabase (archivo histórico)
+  leerEnv(path.join(ROOT, '.env'));     // panel y opciones generales
+  SUPA.url = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
+  SUPA.key = String(process.env.SUPABASE_KEY || '');
   return haySupabase();
+}
+
+function credencialesPanel() {
+  return {
+    usuario: String(process.env.PANEL_USER || ''),
+    clave: String(process.env.PANEL_PASS || ''),
+  };
 }
 
 function haySupabase() { return !!(SUPA.url && SUPA.key); }
@@ -445,10 +451,11 @@ function rutaPanel(req, res, p, u) {
     cuerpoForm(req).then(datos => {
       const usuario = limpiarTexto(datos.usuario, 60);
       const clave = String(datos.clave == null ? '' : datos.clave);
+      const cred = credencialesPanel();
       const a = Buffer.from(usuario);
-      const b = Buffer.from(PANEL_USER);
+      const b = Buffer.from(cred.usuario);
       const c = Buffer.from(clave);
-      const d = Buffer.from(PANEL_PASS);
+      const d = Buffer.from(cred.clave);
       const userOk = a.length === b.length && crypto.timingSafeEqual(a, b);
       const passOk = c.length === d.length && crypto.timingSafeEqual(c, d);
       if (!userOk || !passOk) {
@@ -607,7 +614,7 @@ function manejar(req, res) {
 }
 
 ensureData();
-cargarConfigSupabase();
+cargarConfig();
 const servidor = http.createServer((req, res) => {
   try { manejar(req, res); } catch (e) {
     console.error('[error]', e);
@@ -617,6 +624,8 @@ const servidor = http.createServer((req, res) => {
 });
 servidor.listen(PORT, async () => {
   console.log(`[oncecatorce] escuchando en http://localhost:${PORT}  (sitio + /panel + API)`);
+  const cred = credencialesPanel();
+  if (!cred.usuario || !cred.clave) console.warn('[panel] falta PANEL_USER o PANEL_PASS en backend/.env');
   if (haySupabase()) {
     console.log(`[db] Supabase: ${SUPA.url}`);
     const n = await dbListar();

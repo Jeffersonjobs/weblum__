@@ -1,4 +1,5 @@
 # Secretos y datos de clientes (nunca subir)
+backend/.env
 backend/data/.env
 backend/data/session.key
 backend/data/reservas.json
