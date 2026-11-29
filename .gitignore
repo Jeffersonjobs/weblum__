@@ -1,0 +1,10 @@
+# Secretos y datos de clientes (nunca subir)
+backend/data/.env
+backend/data/session.key
+backend/data/reservas.json
+
+# Archivos del sistema / dependencias
+.DS_Store
+Thumbs.db
+node_modules/
+*.log

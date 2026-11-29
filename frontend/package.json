@@ -1,0 +1,11 @@
+{
+  "name": "oncecatorce-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sitio y panel de Once Catorce (HTML, CSS y JS sin build)",
+  "scripts": {
+    "start": "node ../backend/server.js",
+    "dev": "node ../backend/server.js 5000"
+  },
+  "license": "UNLICENSED"
+}
