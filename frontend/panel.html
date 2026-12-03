@@ -158,13 +158,13 @@
     <p class="sub">Panel de reservas</p>
     <div class="locales">
       <button type="button" class="local-btn" data-local="montevideo">
-        <b>Montevideo</b>
-        <span>Libertad 2436</span>
+        <b>Once Catorce Pocitos</b>
+        <span>Montevideo · Libertad 2436</span>
         <span class="barra"><i></i></span>
       </button>
       <button type="button" class="local-btn" data-local="punta">
-        <b>Punta del Este</b>
-        <span>Sucursal</span>
+        <b>Once Catorce Las Grutas</b>
+        <span>Punta Ballena</span>
         <span class="barra"><i></i></span>
       </button>
     </div>
@@ -238,18 +238,21 @@
   var reservas = [];
   var localElegido = '';
 
-  /* un panel por local: /panel/montevideo y /panel/punta
-     (en panel.oncecatorce.com quedan en /montevideo y /punta) */
-  var mLocal = location.pathname.match(/\/(montevideo|punta)\/?$/);
-  var LOCAL_URL = mLocal ? mLocal[1] : '';
+  /* un panel por local: /panel/pocitos y /panel/las-grutas
+     (en panel.oncecatorce.com quedan en /pocitos y /las-grutas).
+     Las URLs viejas /montevideo y /punta siguen funcionando. */
+  var LOCAL_SLUGS = { pocitos: 'montevideo', montevideo: 'montevideo', 'las-grutas': 'punta', lasgrutas: 'punta', punta: 'punta' };
+  var mLocal = location.pathname.match(/\/(pocitos|las-grutas|lasgrutas|montevideo|punta)\/?$/);
+  var LOCAL_URL = mLocal ? (LOCAL_SLUGS[mLocal[1]] || '') : '';
   var PANEL_RAIZ = BASE || '/';   // /panel en el dominio principal, / en el subdominio
-  function urlLocal(s) { return PANEL_RAIZ + '/' + s; }
+  function slugLocal(s) { return s === 'punta' ? 'las-grutas' : 'pocitos'; }
+  function urlLocal(s) { return PANEL_RAIZ + '/' + slugLocal(s); }
 
   /* ---------------------------------------------------------- sucursales
-     El local viaja en el código: Punta del Este guarda el sufijo "-P",
-     Montevideo queda sin sufijo (como las reservas viejas). */
+     El local viaja en el código: Las Grutas guarda el sufijo "-P",
+     Pocitos queda sin sufijo (como las reservas viejas). */
   function sucursalDe(r) { return /-P$/.test(String((r && r.codigo) || '')) ? 'punta' : 'montevideo'; }
-  function nombreLocal(s) { return s === 'punta' ? 'Punta del Este' : 'Montevideo'; }
+  function nombreLocal(s) { return s === 'punta' ? 'Las Grutas' : 'Pocitos'; }
 
   function toast(msg) {
     var t = $('toast'); t.textContent = msg; t.classList.add('on');
@@ -286,8 +289,8 @@
     loginView.style.display = 'none';
     localView.hidden = true;
     appView.classList.add('on');
-    $('titLocal').textContent = 'Panel · ' + nombreLocal(localElegido);
-    document.title = 'Reservas · ' + nombreLocal(localElegido) + ' · Once Catorce';
+    $('titLocal').textContent = 'Panel · Once Catorce ' + nombreLocal(localElegido);
+    document.title = 'Reservas · Once Catorce ' + nombreLocal(localElegido);
     $('btnCsv').setAttribute('href', BASE + '/api/reservas.csv?sucursal=' + localElegido);
     // limpia lo que mostraba el otro local mientras carga
     $('stats').innerHTML = '';

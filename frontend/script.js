@@ -92,9 +92,11 @@ const okCerrar = document.getElementById('okCerrar');
 const okDireccion = document.getElementById('okDireccion');
 let formEnviando = false;
 
-const LOCALES = { montevideo: 'Montevideo', punta: 'Punta del Este' };
+const LOCALES = { montevideo: 'Once Catorce Pocitos', punta: 'Once Catorce Las Grutas' };
+const DIRECCIONES = { montevideo: 'Once Catorce Pocitos, Libertad 2436', punta: 'Once Catorce Las Grutas, Punta Ballena' };
 function localActual() { return localInput && localInput.value === 'punta' ? 'punta' : 'montevideo'; }
 function localNombre(v) { return LOCALES[v] || LOCALES.montevideo; }
+function localDireccion(v) { return DIRECCIONES[v] || DIRECCIONES.montevideo; }
 
 // Horarios de atención: mar a vie de cena, sáb y dom solo al mediodía, lunes cerrado.
 const HORAS_CENA = ['19:00','19:30','20:00','20:30','21:00','21:30','22:00','22:30','23:00'];
@@ -184,10 +186,8 @@ if (okOverlay) {
 function mostrarConfirmacion(reserva) {
   if (okCodigo) okCodigo.textContent = reserva.codigo;
   if (okDireccion) {
-    okDireccion.textContent = (reserva.local === 'punta'
-      ? 'Te esperamos en Punta del Este.'
-      : 'Te esperamos en Libertad 2436.') +
-      ' Guardá el código: si querés cambiar o cancelar la reserva, escribinos por WhatsApp y mencionalo.';
+    okDireccion.textContent = 'Te esperamos en ' + localDireccion(reserva.local) +
+      '. Guardá el código: si querés cambiar o cancelar la reserva, escribinos por WhatsApp y mencionalo.';
   }
   if (okDatos) {
     const filas = [

@@ -344,13 +344,17 @@ function nuevoCodigo(fecha) {
 
 /* --------------------------------------------------------------- sucursales
    La tabla en Supabase no tiene columna propia para el local, así que la
-   sucursal viaja en el código de la reserva: Punta del Este guarda el
-   sufijo "-P" y Montevideo queda sin sufijo (como hasta ahora). */
-const SUCURSALES = { montevideo: 'Montevideo', punta: 'Punta del Este' };
+   sucursal viaja en el código de la reserva: Las Grutas guarda el sufijo
+   "-P" y Pocitos queda sin sufijo (como las reservas viejas). */
+const SUCURSALES = { montevideo: 'Once Catorce Pocitos', punta: 'Once Catorce Las Grutas' };
+const ALIAS_PUNTA = [
+  'punta', 'punta del este', 'puntadeleste',
+  'las grutas', 'lasgrutas', 'las-grutas', 'punta ballena', 'puntaballena', 'grutas',
+];
 
 function normalizarSucursal(v) {
   const s = String(v == null ? '' : v).trim().toLowerCase();
-  if (s === 'punta' || s === 'punta del este' || s === 'puntadeleste') return 'punta';
+  if (ALIAS_PUNTA.includes(s)) return 'punta';
   return 'montevideo';
 }
 
