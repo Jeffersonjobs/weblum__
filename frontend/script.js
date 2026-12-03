@@ -37,7 +37,7 @@ if ('IntersectionObserver' in window) {
   revealEls.forEach(el => el.classList.add('visible'));
 }
 
-// brasas flotantes en el hero
+// chispas flotantes en el hero
 const embers = document.getElementById('embers');
 if (embers) {
   for (let i = 0; i < 16; i++) {
