@@ -628,7 +628,7 @@ button { font-family: inherit; cursor: pointer; }
 }
 .footer-logo { height: 62px; margin: 0 auto 10px; opacity: 0.92; }
 .footer .script-accent { font-size: 24px; margin-bottom: 26px; }
-.footer-links { display: flex; gap: 26px; justify-content: center; flex-wrap: wrap; margin-bottom: 28px; }
+.footer-links { display: flex; gap: 26px; justify-content: center; flex-wrap: wrap; margin: 20px 0 28px; }
 .footer-links a {
   font-size: 12px;
   letter-spacing: 0.18em;
@@ -762,7 +762,6 @@ button { font-family: inherit; cursor: pointer; }
 .footer-name { font-family: var(--serif); font-size: 20px; letter-spacing: 0.04em; margin-bottom: 4px; }
 .footer-nap { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
 .footer-nap a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(231, 154, 60, 0.75); }
-.footer-services { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--amber); margin-bottom: 26px; }
 .footer .script-accent { font-size: 13px; margin-bottom: 26px; }
 
 .wa-float {
