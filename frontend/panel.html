@@ -159,12 +159,12 @@
     <div class="locales">
       <button type="button" class="local-btn" data-local="montevideo">
         <b>Once Catorce Pocitos</b>
-        <span>Montevideo · Libertad 2436</span>
+        <span>(Montevideo) · Libertad 2436</span>
         <span class="barra"><i></i></span>
       </button>
       <button type="button" class="local-btn" data-local="punta">
         <b>Once Catorce Las Grutas</b>
-        <span>Punta Ballena</span>
+        <span>(Punta Ballena)</span>
         <span class="barra"><i></i></span>
       </button>
     </div>
@@ -252,7 +252,7 @@
      El local viaja en el código: Las Grutas guarda el sufijo "-P",
      Pocitos queda sin sufijo (como las reservas viejas). */
   function sucursalDe(r) { return /-P$/.test(String((r && r.codigo) || '')) ? 'punta' : 'montevideo'; }
-  function nombreLocal(s) { return s === 'punta' ? 'Las Grutas' : 'Pocitos'; }
+  function nombreLocal(s) { return s === 'punta' ? 'Las Grutas (Punta Ballena)' : 'Pocitos (Montevideo)'; }
 
   function toast(msg) {
     var t = $('toast'); t.textContent = msg; t.classList.add('on');

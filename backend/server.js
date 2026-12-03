@@ -346,7 +346,10 @@ function nuevoCodigo(fecha) {
    La tabla en Supabase no tiene columna propia para el local, así que la
    sucursal viaja en el código de la reserva: Las Grutas guarda el sufijo
    "-P" y Pocitos queda sin sufijo (como las reservas viejas). */
-const SUCURSALES = { montevideo: 'Once Catorce Pocitos', punta: 'Once Catorce Las Grutas' };
+const SUCURSALES = {
+  montevideo: 'Once Catorce Pocitos (Montevideo)',
+  punta: 'Once Catorce Las Grutas (Punta Ballena)',
+};
 const ALIAS_PUNTA = [
   'punta', 'punta del este', 'puntadeleste',
   'las grutas', 'lasgrutas', 'las-grutas', 'punta ballena', 'puntaballena', 'grutas',

@@ -92,8 +92,14 @@ const okCerrar = document.getElementById('okCerrar');
 const okDireccion = document.getElementById('okDireccion');
 let formEnviando = false;
 
-const LOCALES = { montevideo: 'Once Catorce Pocitos', punta: 'Once Catorce Las Grutas' };
-const DIRECCIONES = { montevideo: 'Once Catorce Pocitos, Libertad 2436', punta: 'Once Catorce Las Grutas, Punta Ballena' };
+const LOCALES = {
+  montevideo: 'Once Catorce Pocitos (Montevideo)',
+  punta: 'Once Catorce Las Grutas (Punta Ballena)',
+};
+const DIRECCIONES = {
+  montevideo: 'Once Catorce Pocitos (Montevideo), Libertad 2436, 11300 Montevideo, Departamento de Montevideo',
+  punta: 'Once Catorce Las Grutas (Punta Ballena)',
+};
 function localActual() { return localInput && localInput.value === 'punta' ? 'punta' : 'montevideo'; }
 function localNombre(v) { return LOCALES[v] || LOCALES.montevideo; }
 function localDireccion(v) { return DIRECCIONES[v] || DIRECCIONES.montevideo; }
