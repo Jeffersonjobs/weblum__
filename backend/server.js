@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { enviarConfirmacion, hayResend, haySmtp } = require('./mailer');
+const { ventanaAbierta, mensajeVentana } = require('./horario');
 
 const ROOT = __dirname;                              // backend/
 const FRONTEND = path.join(ROOT, '..', 'frontend');  // sitio + panel (archivos estáticos)
@@ -479,6 +480,8 @@ async function crearReservaInterna(datos) {
     sillasAltas = 0;
   }
 
+  if (!ventanaAbierta()) return { error: mensajeVentana() };
+
   const lista = await dbListar();
 
   // evita doble clic / doble envío del mismo cliente
@@ -668,6 +671,12 @@ async function rutaApi(req, res, p, u) {
     return;
   }
 
+  if (p === '/api/estado' && req.method === 'GET') {
+    const abierto = ventanaAbierta();
+    json(res, 200, { ok: true, abierto, mensaje: mensajeVentana(), ahora: new Date().toISOString() });
+    return;
+  }
+
   if (p === '/api/yo' && req.method === 'GET') {
     json(res, autenticado(req) ? 200 : 401, { ok: autenticado(req) });
     return;
@@ -751,7 +760,7 @@ function manejar(req, res) {
   if (p.startsWith('/panel/')) { rutaPanel(req, res, p.slice('/panel'.length) || '/', u); return; }
 
   // API en el dominio principal
-  if (p === '/api/reservas' || p === '/api/yo' || p === '/api/disponibilidad' || p.startsWith('/api/reservas/') || p === '/api/reservas.csv') {
+  if (p === '/api/reservas' || p === '/api/yo' || p === '/api/disponibilidad' || p === '/api/estado' || p.startsWith('/api/reservas/') || p === '/api/reservas.csv') {
     rutaApi(req, res, p, u).catch(e => {
       if (!res.headersSent) json(res, 500, { ok: false, error: e.message }); else res.end();
     });

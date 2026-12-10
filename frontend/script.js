@@ -79,6 +79,7 @@ const okCodigo = document.getElementById('okCodigo');
 const okDatos = document.getElementById('okDatos');
 const btnNueva = document.getElementById('btnNueva');
 const formError = document.getElementById('formError');
+const formCerrado = document.getElementById('formCerrado');
 const fechaInput = document.getElementById('rFecha');
 const horaSelect = document.getElementById('rHora');
 const nombreInput = document.getElementById('rNombre');
@@ -119,6 +120,29 @@ function showError(msg) {
 }
 [nombreInput, emailInput, fechaInput, horaSelect, personasSelect, ninosSelect].filter(Boolean)
   .forEach(el => el.addEventListener('input', () => showError('')));
+
+/* Ventana de solicitudes: todos los días de 12:00 a 19:00 (hora de Uruguay).
+   El servidor es quien manda; acá solo mostramos el aviso y desactivamos el botón. */
+const estadoVentana = { abierto: true, mensaje: '' };
+const btnReservarEl = document.getElementById('btnReservar');
+
+async function actualizarEstadoVentana() {
+  try {
+    const r = await fetch('/api/estado', { headers: { Accept: 'application/json' } });
+    const d = await r.json().catch(() => ({}));
+    if (typeof d.abierto !== 'boolean') return;
+    estadoVentana.abierto = d.abierto;
+    estadoVentana.mensaje = d.mensaje || '';
+    if (formCerrado) {
+      formCerrado.textContent = estadoVentana.mensaje;
+      formCerrado.hidden = d.abierto;
+    }
+    if (btnReservarEl) {
+      btnReservarEl.disabled = !d.abierto;
+      btnReservarEl.title = d.abierto ? '' : estadoVentana.mensaje;
+    }
+  } catch (e) { /* sin conexión: el servidor vuelve a validar al guardar */ }
+}
 
 function diaDe(valor) { return new Date(valor + 'T12:00:00').getDay(); } // 0 dom, 1 lun
 function horasDeDia(dia) {
@@ -193,6 +217,8 @@ if (localInput) localInput.addEventListener('change', actualizarHoras);
 if (ninosSelect) ninosSelect.addEventListener('change', actualizarNinos);
 actualizarNinos();
 actualizarHoras();
+actualizarEstadoVentana();
+setInterval(actualizarEstadoVentana, 60000);
 
 function isoLocal(d) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -277,6 +303,10 @@ function mostrarConfirmacion(reserva) {
 form.addEventListener('submit', async e => {
   e.preventDefault();
   if (formEnviando) return; // evita doble clic / doble Enter
+  if (!estadoVentana.abierto) {
+    showError(estadoVentana.mensaje || 'Las reservas online están cerradas ahora. Volvé a partir de las 12:00.');
+    return;
+  }
   const nombre = nombreInput.value.trim();
   const fecha = fechaInput.value;
   if (nombre.length < 2) { showError('Contanos tu nombre para la reserva.'); nombreInput.focus(); return; }
@@ -352,6 +382,7 @@ if (btnNueva) {
     if (formFields) formFields.hidden = false;
     actualizarNinos();
     actualizarHoras();
+    actualizarEstadoVentana();
     nombreInput.focus();
     form.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
