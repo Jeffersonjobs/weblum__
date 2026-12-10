@@ -121,7 +121,7 @@ function showError(msg) {
 [nombreInput, emailInput, fechaInput, horaSelect, personasSelect, ninosSelect].filter(Boolean)
   .forEach(el => el.addEventListener('input', () => showError('')));
 
-/* Ventana de solicitudes: todos los días de 12:00 a 19:00 (hora de Uruguay).
+/* Ventana de solicitudes: todos los días de 00:00 a 19:00 (hora de Uruguay).
    El servidor es quien manda; acá solo mostramos el aviso y desactivamos el botón. */
 const estadoVentana = { abierto: true, mensaje: '' };
 const btnReservarEl = document.getElementById('btnReservar');

@@ -1,10 +1,10 @@
 'use strict';
-/* Ventana de solicitudes online: todos los días de 12:00 a 19:00
+/* Ventana de solicitudes online: todos los días de 00:00 a 19:00
    (hora de Uruguay). Fuera de ese horario no se aceptan reservas nuevas
-   y el formulario vuelve a abrir a las 12:00 del día siguiente. */
+   y el formulario vuelve a abrir a las 00:00 del día siguiente. */
 
 const TZ = 'America/Montevideo';
-const APERTURA = 12 * 60; // 12:00
+const APERTURA = 0;       // 00:00
 const CIERRE = 19 * 60;   // 19:00
 
 function minutosEnMontevideo(fecha = new Date()) {
@@ -28,9 +28,9 @@ function mensajeVentana(fecha = new Date()) {
   if (ventanaAbierta(fecha)) return '';
   const minutos = minutosEnMontevideo(fecha);
   if (minutos < APERTURA) {
-    return 'Las reservas online abren a las 12:00. Si necesitás algo urgente, escribinos por WhatsApp al 099 268 333.';
+    return 'Las reservas online abren a las 00:00. Si necesitás algo urgente, escribinos por WhatsApp al 099 268 333.';
   }
-  return 'Las reservas online se reciben hasta las 19:00. Volvé a partir de las 12:00 del día siguiente o escribinos por WhatsApp al 099 268 333.';
+  return 'Las reservas online se reciben hasta las 19:00. Volvé a partir de las 00:00 del día siguiente o escribinos por WhatsApp al 099 268 333.';
 }
 
 module.exports = { minutosEnMontevideo, ventanaAbierta, mensajeVentana, APERTURA, CIERRE, TZ };
