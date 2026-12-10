@@ -13,7 +13,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { enviarConfirmacion, haySmtp } = require('./mailer');
+const { enviarConfirmacion, hayResend, haySmtp } = require('./mailer');
 
 const ROOT = __dirname;                              // backend/
 const FRONTEND = path.join(ROOT, '..', 'frontend');  // sitio + panel (archivos estáticos)
@@ -785,6 +785,7 @@ servidor.listen(PORT, async () => {
   } else {
     console.log('[db] sin Supabase: usando el respaldo local data/reservas.json');
   }
-  if (haySmtp()) console.log('[mail] SMTP configurado: se envían confirmaciones por correo');
-  else console.warn('[mail] SMTP sin configurar: las confirmaciones se guardan en data/emails.log');
+  if (hayResend()) console.log('[mail] Resend configurado: se envían confirmaciones por correo');
+  else if (haySmtp()) console.log('[mail] SMTP configurado: se envían confirmaciones por correo');
+  else console.warn('[mail] correo sin configurar: las confirmaciones se guardan en data/emails.log');
 });

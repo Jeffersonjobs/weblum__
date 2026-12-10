@@ -1,17 +1,19 @@
 'use strict';
 /* Correo de confirmación de reservas.
-   Configuración en backend/.env:
-     SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS
-     MAIL_FROM   (opcional, por defecto "Once Catorce <SMTP_USER>")
-     MAIL_REPLY_TO / MAIL_BCC (opcionales)
-   Si no hay SMTP configurado, el correo se guarda en data/emails.log
-   para poder revisarlo sin enviar nada. */
+   Dos modos, en este orden:
+   1. Resend API: RESEND_API_KEY + MAIL_FROM (recomendado).
+   2. SMTP: SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS + MAIL_FROM.
+   MAIL_REPLY_TO / MAIL_BCC son opcionales.
+   Si no hay ningún proveedor configurado, el correo se guarda en
+   data/emails.log para poder revisarlo sin enviar nada. */
 
 const fs = require('fs');
 const path = require('path');
 
 const DATA_DIR = path.join(__dirname, 'data');
 const SIMULADOS = path.join(DATA_DIR, 'emails.log');
+const RESEND_API = 'https://api.resend.com/emails';
+const FROM_POR_DEFECTO = 'Once Catorce <reservas@oncecatorce.com>';
 
 let transporte = null;
 
@@ -32,6 +34,18 @@ function config() {
 function haySmtp() {
   const c = config();
   return !!(c.host && c.user && c.pass);
+}
+
+function resendKey() {
+  return String(process.env.RESEND_API_KEY || '').trim();
+}
+
+function hayResend() {
+  return !!resendKey();
+}
+
+function hayCorreo() {
+  return hayResend() || haySmtp();
 }
 
 function getTransporte() {
@@ -123,6 +137,27 @@ function guardarSimulado(datos) {
   }
 }
 
+async function enviarResend({ from, to, subject, text, html, replyTo, bcc }) {
+  const payload = { from, to: [to], subject, text, html };
+  if (replyTo) payload.reply_to = replyTo;
+  if (bcc) payload.bcc = [bcc];
+
+  const r = await fetch(RESEND_API, {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer ' + resendKey(),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const detalle = data.message || data.error || data.name || ('HTTP ' + r.status);
+    throw new Error(detalle);
+  }
+  return data.id || null;
+}
+
 async function enviarConfirmacion(datos) {
   const c = config();
   const asunto = `Reserva confirmada · ${datos.local} · ${datos.codigo}`;
@@ -131,11 +166,35 @@ async function enviarConfirmacion(datos) {
     para: datos.email,
     asunto,
   };
+  const texto = textoPlano(datos);
+  const html = textoHtml(datos);
 
-  if (!haySmtp()) {
+  if (!hayCorreo()) {
     guardarSimulado(contenido);
-    console.warn('[mail] SMTP sin configurar: confirmación guardada en data/emails.log');
+    console.warn('[mail] sin proveedor configurado: confirmación guardada en data/emails.log');
     return { enviado: false, simulado: true };
+  }
+
+  if (hayResend()) {
+    try {
+      const id = await enviarResend({
+        from: c.from || FROM_POR_DEFECTO,
+        to: datos.email,
+        subject: asunto,
+        text: texto,
+        html,
+        replyTo: c.replyTo || undefined,
+        bcc: c.bcc || undefined,
+      });
+      console.log(`[mail] confirmación enviada por Resend a ${datos.email} (${datos.codigo}) id=${id || '—'}`);
+      return { enviado: true, proveedor: 'resend', id };
+    } catch (e) {
+      console.error('[mail] Resend no pudo enviar:', e.message);
+      if (!haySmtp()) {
+        guardarSimulado(contenido);
+        return { enviado: false, proveedor: 'resend', error: 'No se pudo enviar el correo' };
+      }
+    }
   }
 
   try {
@@ -145,11 +204,11 @@ async function enviarConfirmacion(datos) {
       replyTo: c.replyTo || undefined,
       bcc: c.bcc || undefined,
       subject: asunto,
-      text: textoPlano(datos),
-      html: textoHtml(datos),
+      text: texto,
+      html,
     });
-    console.log(`[mail] confirmación enviada a ${datos.email} (${datos.codigo})`);
-    return { enviado: true };
+    console.log(`[mail] confirmación enviada por SMTP a ${datos.email} (${datos.codigo})`);
+    return { enviado: true, proveedor: 'smtp' };
   } catch (e) {
     console.error('[mail] no pude enviar la confirmación:', e.message);
     guardarSimulado(contenido);
@@ -157,4 +216,4 @@ async function enviarConfirmacion(datos) {
   }
 }
 
-module.exports = { enviarConfirmacion, haySmtp };
+module.exports = { enviarConfirmacion, haySmtp, hayResend, hayCorreo };
