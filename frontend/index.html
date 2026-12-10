@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="styles.css?v=12" />
+<link rel="stylesheet" href="styles.css?v=13" />
 <noscript><style>.reveal{opacity:1 !important;transform:none !important}</style></noscript>
 <script type="application/ld+json">
 {
@@ -36,8 +36,7 @@
   "hasMap": "https://www.google.com/maps/search/?api=1&query=Libertad+2436+11300+Montevideo",
   "sameAs": ["https://www.instagram.com/oncecatorceparrillada"],
   "openingHoursSpecification": [
-    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday","Wednesday","Thursday","Friday"], "opens": "19:00", "closes": "00:00" },
-    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday","Sunday"], "opens": "12:00", "closes": "16:00" }
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], "opens": "19:00", "closes": "00:00" }
   ]
 }
 </script>
@@ -207,7 +206,7 @@
       <div class="reservas-text">
         <p class="script-accent reveal">Reservá tu lugar</p>
         <h2 class="lined reveal">Guardate un lugar al fuego</h2>
-        <p class="intro-text reveal">Reservá tu mesa en línea: elegís día, hora y cantidad de personas y te confirmamos al instante con un código de reserva. Recibimos hasta 10 personas por reserva.</p>
+        <p class="intro-text reveal">Reservá tu mesa en línea: elegís día, hora y cantidad de personas y te confirmamos al instante con un código de reserva. Recibimos hasta 8 personas por reserva y te enviamos la confirmación por correo.</p>
         <ul class="info-list reveal">
           <li>
             <span>Dirección</span>
@@ -218,17 +217,15 @@
             <a href="tel:+59899268333">099 268 333</a>
           </li>
           <li>
-            <span>Horarios</span>
+            <span>Horarios de reserva</span>
             <div class="hours">
-              <p>Mar a Vie — 19:00 a 00:00</p>
-              <p>Sáb y Dom — 12:00 a 16:00</p>
+              <p>Martes a domingo — 19:00, 19:30 y 20:00</p>
               <p class="closed">Lunes cerrado</p>
-              <p class="closed">Sáb y Dom de noche cerrado</p>
             </div>
           </li>
           <li>
             <span>Grupos</span>
-            <p class="services-inline">Máximo 10 personas por reserva. ¿Son más de 10? <a href="https://wa.me/59899268333?text=Hola%20Once%20Catorce!%20Quiero%20hacer%20una%20reserva%20para%20un%20grupo%20grande." target="_blank" rel="noopener">Escribinos por WhatsApp</a>.</p>
+            <p class="services-inline">Reservas online para grupos de hasta 8 personas. ¿Son más de 8? <a href="https://wa.me/59899268333?text=Hola%20Once%20Catorce!%20Quiero%20hacer%20una%20reserva%20para%20un%20grupo%20grande." target="_blank" rel="noopener">Escribinos por WhatsApp al 099 268 333</a>.</p>
           </li>
           <li>
             <span>Instagram</span>
@@ -250,8 +247,11 @@
           <label>Nombre
             <input type="text" id="rNombre" name="nombre" placeholder="Tu nombre" autocomplete="name" required />
           </label>
+          <label>Correo electrónico
+            <input type="email" id="rEmail" name="email" placeholder="tu@correo.com" autocomplete="email" required />
+          </label>
           <div class="form-2col">
-            <label>Personas
+            <label>Personas (incluí niños)
               <select id="rPersonas" name="personas">
                 <option>1 persona</option>
                 <option selected>2 personas</option>
@@ -261,8 +261,6 @@
                 <option>6 personas</option>
                 <option>7 personas</option>
                 <option>8 personas</option>
-                <option>9 personas</option>
-                <option>10 personas</option>
               </select>
             </label>
             <label>Fecha
@@ -270,21 +268,34 @@
             </label>
           </div>
           <label>Hora
-            <select id="rHora" name="hora">
-              <option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option>
-              <option>14:00</option><option>19:00</option><option>19:30</option><option>20:00</option>
-              <option>20:30</option><option>21:00</option><option>21:30</option><option>22:00</option>
-              <option>22:30</option><option>23:00</option>
+            <select id="rHora" name="hora" disabled>
+              <option value="">Elegí la fecha</option>
             </select>
           </label>
+          <div class="form-2col">
+            <label>¿Venís con niños o bebés?
+              <select id="rNinos" name="ninos">
+                <option value="no" selected>No</option>
+                <option value="si">Sí</option>
+              </select>
+            </label>
+            <label id="sillasWrap" hidden>Sillas altas necesarias
+              <select id="rSillas" name="sillasAltas">
+                <option value="1" selected>1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+              </select>
+            </label>
+          </div>
           <label>Comentario (opcional)
-            <textarea id="rMensaje" name="mensaje" rows="3" placeholder="Cumpleaños, silla alta, alergias..."></textarea>
+            <textarea id="rMensaje" name="mensaje" rows="3" placeholder="Cumpleaños, alergias, ubicación preferida..."></textarea>
           </label>
           <button type="submit" class="btn btn-wa" id="btnReservar">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
             Reservar mesa
           </button>
-          <p class="form-note">Solo días y horarios de atención: lunes cerrado, sábados y domingos de 12:00 a 16:00. Grupos de más de 10: escribinos por WhatsApp.</p>
+          <p class="form-note">Reservas solo a las 19:00, 19:30 y 20:00. Lunes cerrado. Hasta 8 personas: para grupos más grandes escribinos por WhatsApp al <a href="https://wa.me/59899268333?text=Hola%20Once%20Catorce!%20Quiero%20hacer%20una%20reserva%20para%20un%20grupo%20grande." target="_blank" rel="noopener">099 268 333</a>. Te enviamos la confirmación por correo.</p>
           <div class="form-alt">
             <a href="https://wa.me/59899268333?text=Hola%20Once%20Catorce!%20Tengo%20una%20consulta." target="_blank" rel="noopener">Consultas por WhatsApp</a>
             <span>·</span>
@@ -347,6 +358,6 @@
   </div>
 </div>
 
-<script src="script.js?v=6"></script>
+<script src="script.js?v=8"></script>
 </body>
 </html>

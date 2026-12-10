@@ -13,6 +13,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { enviarConfirmacion, haySmtp } = require('./mailer');
 
 const ROOT = __dirname;                              // backend/
 const FRONTEND = path.join(ROOT, '..', 'frontend');  // sitio + panel (archivos estáticos)
@@ -25,9 +26,17 @@ const SESSION_MS = 12 * 60 * 60 * 1000; // 12 horas de sesión
 const MAX_BODY = 64 * 1024;
 const MAX_DIAS_ADELANTO = 60;
 
-const HORAS_CENA = ['19:00', '19:30', '20:00', '20:30', '21:00', '21:30', '22:00', '22:30', '23:00'];
-const HORAS_ALMUERZO = ['12:00', '12:30', '13:00', '13:30', '14:00'];
+const HORAS_RESERVA = ['19:00', '19:30', '20:00'];
+const MAX_PERSONAS = 8;
 const ESTADOS = ['pendiente', 'confirmada', 'cancelada'];
+
+/* Mesas por local y por horario (igual en Pocitos y Las Grutas). */
+const MESAS = [
+  { sillas: 2, total: 10 },
+  { sillas: 4, total: 10 },
+  { sillas: 6, total: 6 },
+  { sillas: 8, total: 4 },
+];
 
 /* ------------------------------------------------------------------ datos */
 let reservas = [];
@@ -329,8 +338,7 @@ function esFechaValida(fecha) {
 function horasDeFecha(fecha) {
   const dia = new Date(fecha + 'T12:00:00').getDay(); // 0 dom … 6 sáb
   if (dia === 1) return []; // lunes cerrado
-  if (dia === 0 || dia === 6) return HORAS_ALMUERZO; // finde: solo mediodía
-  return HORAS_CENA;
+  return HORAS_RESERVA;
 }
 
 function limpiarTexto(v, max) {
@@ -371,35 +379,125 @@ function filtrarPorSucursal(lista, sucursal) {
   return lista.filter(r => sucursalDe(r) === s);
 }
 
-async function crearReserva(datos) {
+const DIRECCIONES = {
+  montevideo: 'Libertad 2436, 11300 Montevideo, Departamento de Montevideo',
+  punta: 'Punta Ballena, Maldonado',
+};
+
+function esEmailValido(v) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || ''));
+}
+
+function fechaLarga(fecha) {
+  return new Date(fecha + 'T12:00:00')
+    .toLocaleDateString('es-UY', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+/* ------------------------------------------------------- disponibilidad
+   Cada reserva ocupa una mesa de su categoría (2, 4, 6 u 8 sillas) y la
+   disponibilidad se controla por separado para cada local, fecha y hora. */
+function gruposDeHora(lista, fecha, hora, sucursal) {
+  return lista.filter(r =>
+    r.fecha === fecha && r.hora === hora &&
+    sucursalDe(r) === sucursal && r.estado !== 'cancelada');
+}
+
+/* Cada grupo usa la mesa de su tamaño: 1-2 → mesa de 2, 3-4 → de 4,
+   5-6 → de 6 y 7-8 → de 8. No se gastan mesas grandes en grupos chicos. */
+function categoriaDe(personas) {
+  const p = Math.max(1, Math.min(MAX_PERSONAS, Number(personas) || 1));
+  if (p <= 2) return 0;
+  if (p <= 4) return 1;
+  if (p <= 6) return 2;
+  return 3;
+}
+
+function stockMesas(usadas) {
+  const libres = MESAS.map(m => m.total);
+  usadas.forEach(r => {
+    const i = categoriaDe(r.personas);
+    if (libres[i] > 0) libres[i] -= 1;
+  });
+  return libres;
+}
+
+function hayLugar(usadas, personas) {
+  const i = categoriaDe(personas);
+  return usadas.filter(r => categoriaDe(r.personas) === i).length < MESAS[i].total;
+}
+
+function disponibilidadDe(lista, fecha, sucursal, personas) {
+  const n = Math.max(1, Math.min(MAX_PERSONAS, Number(personas) || 2));
+  const cat = categoriaDe(n);
+  return HORAS_RESERVA.map(hora => {
+    const usadas = gruposDeHora(lista, fecha, hora, sucursal);
+    const ocupadas = usadas.filter(r => categoriaDe(r.personas) === cat).length;
+    const libres = stockMesas(usadas);
+    return {
+      hora,
+      disponible: ocupadas < MESAS[cat].total,
+      mesasLibres: libres.reduce((a, b) => a + b, 0),
+    };
+  });
+}
+/* Serializa las altas: dos envíos simultáneos no pueden quedarse con la misma mesa. */
+let colaAltas = Promise.resolve();
+function crearReserva(datos) {
+  const tarea = colaAltas.then(
+    () => crearReservaInterna(datos),
+    () => crearReservaInterna(datos)
+  );
+  colaAltas = tarea.then(() => undefined, () => undefined);
+  return tarea;
+}
+
+async function crearReservaInterna(datos) {
   const nombre = limpiarTexto(datos.nombre, 80);
+  const email = limpiarTexto(datos.email, 120).toLowerCase();
   const fecha = limpiarTexto(datos.fecha, 10);
   const hora = limpiarTexto(datos.hora, 5);
-  const mensaje = String(datos.mensaje == null ? '' : datos.mensaje).replace(/\s+/g, ' ').trim().slice(0, 300);
+  const mensaje = String(datos.mensaje == null ? '' : datos.mensaje).replace(/\s+/g, ' ').trim().slice(0, 200);
   const personasNum = parseInt(String(datos.personas).replace(/\D/g, ''), 10);
   const sucursal = normalizarSucursal(datos.sucursal);
+  const conNinos = datos.ninos === true ||
+    ['si', 'sí', 'true', '1', 'yes'].includes(String(datos.ninos || '').trim().toLowerCase());
+  let sillasAltas = parseInt(String(datos.sillasAltas == null ? '' : datos.sillasAltas).replace(/\D/g, ''), 10);
 
   if (nombre.length < 2) return { error: 'Contanos tu nombre para la reserva.' };
+  if (!esEmailValido(email)) return { error: 'Necesitamos un correo válido para enviarte la confirmación.' };
   if (!esFechaValida(fecha)) return { error: 'Elegí una fecha válida (hoy en adelante, hasta 60 días).' };
   const horasDia = horasDeFecha(fecha);
   if (!horasDia.length) return { error: 'Los lunes estamos cerrados. Elegí de martes a domingo.' };
-  if (!horasDia.includes(hora)) {
-    const dia = new Date(fecha + 'T12:00:00').getDay();
-    return { error: dia === 0 || dia === 6
-      ? 'Los sábados y domingos atendemos solo de 12:00 a 16:00.'
-      : 'De martes a viernes atendemos de 19:00 a 00:00. Elegí una hora de cena.' };
+  if (!horasDia.includes(hora)) return { error: 'Elegí uno de los horarios disponibles: 19:00, 19:30 o 20:00.' };
+  if (!Number.isFinite(personasNum) || personasNum < 1 || personasNum > MAX_PERSONAS) {
+    return { error: 'Las reservas online son para grupos de hasta 8 personas. Para más de 8, escribinos por WhatsApp al 099 268 333.' };
   }
-  if (!Number.isFinite(personasNum) || personasNum < 1 || personasNum > 10) {
-    return { error: 'Recibimos hasta 10 personas por reserva. Para grupos más grandes, escribinos por WhatsApp.' };
+  if (conNinos) {
+    if (!Number.isFinite(sillasAltas) || sillasAltas < 1) sillasAltas = 1;
+    if (sillasAltas > 4) sillasAltas = 4;
+  } else {
+    sillasAltas = 0;
   }
+
+  const lista = await dbListar();
 
   // evita doble clic / doble envío del mismo cliente
   const reciente = Date.now() - 30 * 1000;
-  const duplicada = reservas.find(r =>
-    r.nombre.toLowerCase() === nombre.toLowerCase() && r.fecha === fecha && r.hora === hora &&
+  const duplicada = lista.find(r =>
+    String(r.nombre || '').toLowerCase() === nombre.toLowerCase() && r.fecha === fecha && r.hora === hora &&
     sucursalDe(r) === sucursal &&
     (Date.parse(r.creada) || 0) > reciente);
   if (duplicada) return { reserva: duplicada, duplicada: true };
+
+  if (!hayLugar(gruposDeHora(lista, fecha, hora, sucursal), personasNum)) {
+    return { error: 'No quedan mesas para ese horario. Elegí otro horario o escribinos por WhatsApp al 099 268 333.' };
+  }
+
+  const detalle = [
+    mensaje,
+    `Correo: ${email}`,
+    conNinos ? `Niños/bebés: sí · Sillas altas: ${sillasAltas}` : 'Niños/bebés: no',
+  ].filter(Boolean).join(' · ').slice(0, 300);
 
   const reserva = {
     id: crypto.randomUUID ? crypto.randomUUID() : crypto.randomBytes(16).toString('hex'),
@@ -408,7 +506,7 @@ async function crearReserva(datos) {
     personas: personasNum,
     fecha,
     hora,
-    mensaje,
+    mensaje: detalle,
     estado: 'pendiente',
     creada: new Date().toISOString(),
   };
@@ -428,14 +526,35 @@ async function crearReserva(datos) {
     } catch (e) { console.error('[db] chequeo de doble envío:', e.message); }
   }
 
+  let fila;
   try {
-    const fila = await dbInsertar(reserva);
-    return { reserva: fila };
+    fila = await dbInsertar(reserva);
   } catch (e) {
     console.error('[db] no pude guardar en Supabase, uso el respaldo local:', e.message);
+    fila = reserva;
     if (!reservas.some(r => r.id === reserva.id)) { reservas.push(reserva); saveReservas(); }
-    return { reserva, local: true };
   }
+
+  let correo = { enviado: false };
+  try {
+    correo = await enviarConfirmacion({
+      email,
+      nombre,
+      codigo: fila.codigo,
+      local: SUCURSALES[sucursal],
+      fechaLinda: fechaLarga(fecha),
+      hora,
+      personas: personasNum,
+      ninos: conNinos,
+      sillasAltas,
+      direccion: DIRECCIONES[sucursal],
+      mensaje,
+    });
+  } catch (e) {
+    console.error('[mail] error inesperado:', e.message);
+  }
+
+  return { reserva: fila, correo };
 }
 
 function ordenar(lista) {
@@ -517,9 +636,35 @@ async function rutaApi(req, res, p, u) {
           codigo: r.reserva.codigo,
           sucursal: sucursalDe(r.reserva),
           reserva: r.reserva,
+          correo: r.correo || null,
         });
       })
       .catch(e => json(res, 500, { ok: false, error: e.message }));
+    return;
+  }
+
+  if (p === '/api/disponibilidad' && req.method === 'GET') {
+    const fecha = limpiarTexto(u.searchParams.get('fecha'), 10);
+    const sucursal = normalizarSucursal(u.searchParams.get('sucursal'));
+    const personas = parseInt(u.searchParams.get('personas'), 10);
+    if (!esFechaValida(fecha)) { json(res, 400, { ok: false, error: 'Fecha inválida' }); return; }
+    if (!Number.isFinite(personas) || personas < 1 || personas > MAX_PERSONAS) {
+      json(res, 400, { ok: false, error: 'Cantidad de personas inválida' }); return;
+    }
+    const horasDia = horasDeFecha(fecha);
+    if (!horasDia.length) {
+      json(res, 200, { ok: true, fecha, sucursal, personas, cerrado: true, horas: [] });
+      return;
+    }
+    try {
+      const lista = await dbListar();
+      json(res, 200, {
+        ok: true, fecha, sucursal, personas,
+        horas: disponibilidadDe(lista, fecha, sucursal, personas),
+      });
+    } catch (e) {
+      json(res, 500, { ok: false, error: e.message });
+    }
     return;
   }
 
@@ -606,7 +751,7 @@ function manejar(req, res) {
   if (p.startsWith('/panel/')) { rutaPanel(req, res, p.slice('/panel'.length) || '/', u); return; }
 
   // API en el dominio principal
-  if (p === '/api/reservas' || p === '/api/yo' || p.startsWith('/api/reservas/') || p === '/api/reservas.csv') {
+  if (p === '/api/reservas' || p === '/api/yo' || p === '/api/disponibilidad' || p.startsWith('/api/reservas/') || p === '/api/reservas.csv') {
     rutaApi(req, res, p, u).catch(e => {
       if (!res.headersSent) json(res, 500, { ok: false, error: e.message }); else res.end();
     });
@@ -640,4 +785,6 @@ servidor.listen(PORT, async () => {
   } else {
     console.log('[db] sin Supabase: usando el respaldo local data/reservas.json');
   }
+  if (haySmtp()) console.log('[mail] SMTP configurado: se envían confirmaciones por correo');
+  else console.warn('[mail] SMTP sin configurar: las confirmaciones se guardan en data/emails.log');
 });

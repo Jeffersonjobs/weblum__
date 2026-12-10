@@ -82,9 +82,13 @@ const formError = document.getElementById('formError');
 const fechaInput = document.getElementById('rFecha');
 const horaSelect = document.getElementById('rHora');
 const nombreInput = document.getElementById('rNombre');
+const emailInput = document.getElementById('rEmail');
 const personasSelect = document.getElementById('rPersonas');
 const mensajeInput = document.getElementById('rMensaje');
 const localInput = document.getElementById('rLocal');
+const ninosSelect = document.getElementById('rNinos');
+const sillasWrap = document.getElementById('sillasWrap');
+const sillasSelect = document.getElementById('rSillas');
 const okOverlay = document.getElementById('okOverlay');
 const okVideo = document.getElementById('okVideo');
 const ovCodigo = document.getElementById('ovCodigo');
@@ -104,45 +108,90 @@ function localActual() { return localInput && localInput.value === 'punta' ? 'pu
 function localNombre(v) { return LOCALES[v] || LOCALES.montevideo; }
 function localDireccion(v) { return DIRECCIONES[v] || DIRECCIONES.montevideo; }
 
-// Horarios de atención: mar a vie de cena, sáb y dom solo al mediodía, lunes cerrado.
-const HORAS_CENA = ['19:00','19:30','20:00','20:30','21:00','21:30','22:00','22:30','23:00'];
-const HORAS_ALMUERZO = ['12:00','12:30','13:00','13:30','14:00'];
+// Horarios de reserva: martes a domingo a las 19:00, 19:30 y 20:00.
+const HORAS_RESERVA = ['19:00', '19:30', '20:00'];
 const MSG_LUNES = 'Los lunes estamos cerrados. Elegí de martes a domingo, por favor.';
-const MSG_NOCHE_FINDE = 'Los sábados y domingos de noche estamos cerrados: solo atendemos de 12:00 a 16:00.';
-const MSG_NOCHE_SEMANA = 'De martes a viernes atendemos de 19:00 a 00:00. Elegí una hora de cena.';
 
 function showError(msg) {
   if (!formError) return;
   formError.textContent = msg;
   formError.hidden = !msg;
 }
-[nombreInput, fechaInput, horaSelect, personasSelect].filter(Boolean).forEach(el => el.addEventListener('input', () => showError('')));
-
-function setHoras(horas) {
-  if (!horaSelect) return;
-  horaSelect.innerHTML = horas.length
-    ? horas.map(h => `<option>${h}</option>`).join('')
-    : '<option value="">No hay turnos este día</option>';
-  horaSelect.disabled = horas.length === 0;
-}
+[nombreInput, emailInput, fechaInput, horaSelect, personasSelect, ninosSelect].filter(Boolean)
+  .forEach(el => el.addEventListener('input', () => showError('')));
 
 function diaDe(valor) { return new Date(valor + 'T12:00:00').getDay(); } // 0 dom, 1 lun
-function esFinde(dia) { return dia === 0 || dia === 6; }
 function horasDeDia(dia) {
-  if (dia === 1) return [];            // lunes cerrado
-  if (esFinde(dia)) return HORAS_ALMUERZO; // sáb y dom: solo mediodía
-  return HORAS_CENA;
+  if (dia === 1) return []; // lunes cerrado
+  return HORAS_RESERVA;
 }
 
-function actualizarHoras() {
-  if (!fechaInput.value) { setHoras([...HORAS_ALMUERZO, ...HORAS_CENA]); return true; }
-  const horas = horasDeDia(diaDe(fechaInput.value));
-  setHoras(horas);
-  if (!horas.length) { showError(MSG_LUNES); return false; }
+let consultaDispo = 0;
+
+/* Pide al servidor las mesas libres de cada horario para la fecha, el local
+   y la cantidad de personas elegidas. */
+async function actualizarHoras() {
+  if (!horaSelect) return;
+  const fecha = fechaInput.value;
+  if (!fecha) {
+    horaSelect.innerHTML = '<option value="">Elegí la fecha</option>';
+    horaSelect.disabled = true;
+    return;
+  }
+
+  const horas = horasDeDia(diaDe(fecha));
+  if (!horas.length) {
+    horaSelect.innerHTML = '<option value="">Lunes cerrado</option>';
+    horaSelect.disabled = true;
+    showError(MSG_LUNES);
+    return;
+  }
+
+  const personas = personasSelect ? (parseInt(personasSelect.value, 10) || 2) : 2;
+  const anterior = horaSelect.value;
+  const token = ++consultaDispo;
+  horaSelect.disabled = true;
+  horaSelect.innerHTML = '<option value="">Consultando disponibilidad…</option>';
+
+  const mapa = {};
+  try {
+    const q = new URLSearchParams({ fecha, sucursal: localActual(), personas: String(personas) });
+    const r = await fetch('/api/disponibilidad?' + q.toString(), { headers: { Accept: 'application/json' } });
+    const data = await r.json().catch(() => ({}));
+    if (token !== consultaDispo) return;
+    (data.horas || []).forEach(h => { mapa[h.hora] = h; });
+  } catch (e) { /* sin conexión: el servidor vuelve a validar al guardar */ }
+  if (token !== consultaDispo) return;
+
+  horaSelect.innerHTML = horas.map(h => {
+    const d = mapa[h];
+    const lleno = d && d.disponible === false;
+    return `<option value="${h}"${lleno ? ' disabled' : ''}>${h}${lleno ? ' — sin mesas' : ''}</option>`;
+  }).join('');
+
+  const libres = horas.filter(h => !mapa[h] || mapa[h].disponible !== false);
+  if (!libres.length) {
+    horaSelect.innerHTML = '<option value="">Sin mesas para ese día</option>';
+    horaSelect.disabled = true;
+    showError('No quedan mesas para ese día para esa cantidad de personas. Probá otra fecha o escribinos por WhatsApp al 099 268 333.');
+    return;
+  }
+
+  horaSelect.value = libres.includes(anterior) ? anterior : libres[0];
+  horaSelect.disabled = false;
   showError('');
-  return true;
 }
+
+function actualizarNinos() {
+  const conNinos = !!(ninosSelect && ninosSelect.value === 'si');
+  if (sillasWrap) sillasWrap.hidden = !conNinos;
+}
+
 ['input', 'change'].forEach(ev => fechaInput.addEventListener(ev, actualizarHoras));
+if (personasSelect) personasSelect.addEventListener('change', actualizarHoras);
+if (localInput) localInput.addEventListener('change', actualizarHoras);
+if (ninosSelect) ninosSelect.addEventListener('change', actualizarNinos);
+actualizarNinos();
 actualizarHoras();
 
 function isoLocal(d) {
@@ -157,6 +206,7 @@ function nuevoCodigoLocal(fecha) {
 
 function textoWhats(reserva) {
   let msg = `Hola Once Catorce! Reserva ${reserva.codigo} (${localNombre(reserva.local)}): ${reserva.personas} para el ${reserva.fechaLinda} a las ${reserva.hora}. Nombre: ${reserva.nombre}.`;
+  if (reserva.ninos && reserva.sillasAltas) msg += ` Sillas altas: ${reserva.sillasAltas}.`;
   if (reserva.mensaje) msg += ` Comentario: ${reserva.mensaje}.`;
   return msg;
 }
@@ -192,17 +242,25 @@ if (okOverlay) {
 function mostrarConfirmacion(reserva) {
   if (okCodigo) okCodigo.textContent = reserva.codigo;
   if (okDireccion) {
-    okDireccion.textContent = 'Te esperamos en ' + localDireccion(reserva.local) +
+    let aviso = 'Te esperamos en ' + localDireccion(reserva.local) +
       '. Guardá el código: si querés cambiar o cancelar la reserva, escribinos por WhatsApp y mencionalo.';
+    if (reserva.correo && reserva.correo.enviado) {
+      aviso += ' Te enviamos la confirmación a ' + reserva.email + '.';
+    } else if (reserva.correo && !reserva.correo.simulado) {
+      aviso += ' No pudimos enviar el correo de confirmación; tu reserva igual quedó guardada.';
+    }
+    okDireccion.textContent = aviso;
   }
   if (okDatos) {
     const filas = [
       ['Local', localNombre(reserva.local)],
       ['Nombre', reserva.nombre],
+      ['Correo', reserva.email],
       ['Personas', reserva.personas],
       ['Fecha', reserva.fechaLinda],
       ['Hora', reserva.hora],
     ];
+    if (reserva.ninos && reserva.sillasAltas) filas.push(['Sillas altas', reserva.sillasAltas]);
     if (reserva.mensaje) filas.push(['Detalle', reserva.mensaje]);
     okDatos.innerHTML = filas
       .map(([k, v]) => `<li><span>${k}</span><b>${String(v).replace(/</g, '&lt;')}</b></li>`)
@@ -222,6 +280,10 @@ form.addEventListener('submit', async e => {
   const nombre = nombreInput.value.trim();
   const fecha = fechaInput.value;
   if (nombre.length < 2) { showError('Contanos tu nombre para la reserva.'); nombreInput.focus(); return; }
+  const email = emailInput.value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    showError('Escribí un correo válido para enviarte la confirmación.'); emailInput.focus(); return;
+  }
   if (!fecha) { showError('Elegí la fecha para reservar.'); fechaInput.focus(); return; }
 
   const fechaObj = new Date(fecha + 'T12:00:00');
@@ -234,16 +296,21 @@ form.addEventListener('submit', async e => {
 
   const hora = horaSelect.value;
   if (!hora || !horasDia.includes(hora)) {
-    showError(esFinde(dia) ? MSG_NOCHE_FINDE : MSG_NOCHE_SEMANA);
+    showError('Elegí uno de los horarios disponibles: 19:00, 19:30 o 20:00.');
     horaSelect.focus();
     return;
   }
 
   const personas = personasSelect.value;
+  const conNinos = !!(ninosSelect && ninosSelect.value === 'si');
+  const sillasAltas = conNinos && sillasSelect ? parseInt(sillasSelect.value, 10) : 0;
   const mensaje = mensajeInput.value.trim();
   const sucursal = localActual();
   const fechaLinda = fechaObj.toLocaleDateString('es-UY', { weekday: 'long', day: 'numeric', month: 'long' });
-  const payload = { nombre, personas, fecha, hora, mensaje, sucursal };
+  const payload = {
+    nombre, email, personas, fecha, hora, mensaje, sucursal,
+    ninos: conNinos ? 'si' : 'no', sillasAltas,
+  };
 
   showError('');
   const btn = document.getElementById('btnReservar');
@@ -263,7 +330,10 @@ form.addEventListener('submit', async e => {
     }
     mostrarConfirmacion({
       codigo: data.codigo || nuevoCodigoLocal(fecha),
-      nombre, personas, fechaLinda, hora, mensaje, local: data.sucursal || sucursal,
+      nombre, email, personas, fechaLinda, hora, mensaje,
+      ninos: conNinos, sillasAltas,
+      local: data.sucursal || sucursal,
+      correo: data.correo || null,
     });
   } catch (err) {
     showError(err.message || 'No pudimos guardar la reserva. Probá de nuevo o escribinos por WhatsApp.');
@@ -280,6 +350,7 @@ if (btnNueva) {
     showError('');
     if (reservaOk) reservaOk.hidden = true;
     if (formFields) formFields.hidden = false;
+    actualizarNinos();
     actualizarHoras();
     nombreInput.focus();
     form.scrollIntoView({ behavior: 'smooth', block: 'center' });
