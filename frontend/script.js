@@ -123,8 +123,24 @@ function showError(msg) {
 
 /* Ventana de solicitudes: todos los días de 00:00 a 19:00 (hora de Uruguay).
    El servidor es quien manda; acá solo mostramos el aviso y desactivamos el botón. */
-const estadoVentana = { abierto: true, mensaje: '' };
+const estadoVentana = { abierto: true, abiertoPunta: true, excepcionPunta: false, mensaje: '' };
 const btnReservarEl = document.getElementById('btnReservar');
+
+function localAbiertoAhora() {
+  return localActual() === 'punta' ? estadoVentana.abiertoPunta : estadoVentana.abierto;
+}
+
+function aplicarEstadoVentana() {
+  const abierto = localAbiertoAhora();
+  if (formCerrado) {
+    formCerrado.textContent = estadoVentana.mensaje || '';
+    formCerrado.hidden = abierto || !estadoVentana.mensaje;
+  }
+  if (btnReservarEl) {
+    btnReservarEl.disabled = !abierto;
+    btnReservarEl.title = abierto ? '' : (estadoVentana.mensaje || 'Las reservas online están cerradas ahora.');
+  }
+}
 
 async function actualizarEstadoVentana() {
   try {
@@ -132,15 +148,10 @@ async function actualizarEstadoVentana() {
     const d = await r.json().catch(() => ({}));
     if (typeof d.abierto !== 'boolean') return;
     estadoVentana.abierto = d.abierto;
+    estadoVentana.abiertoPunta = typeof d.abiertoPunta === 'boolean' ? d.abiertoPunta : d.abierto;
+    estadoVentana.excepcionPunta = !!d.excepcionPunta;
     estadoVentana.mensaje = d.mensaje || '';
-    if (formCerrado) {
-      formCerrado.textContent = estadoVentana.mensaje;
-      formCerrado.hidden = d.abierto;
-    }
-    if (btnReservarEl) {
-      btnReservarEl.disabled = !d.abierto;
-      btnReservarEl.title = d.abierto ? '' : estadoVentana.mensaje;
-    }
+    aplicarEstadoVentana();
   } catch (e) { /* sin conexión: el servidor vuelve a validar al guardar */ }
 }
 
@@ -213,7 +224,7 @@ function actualizarNinos() {
 
 ['input', 'change'].forEach(ev => fechaInput.addEventListener(ev, actualizarHoras));
 if (personasSelect) personasSelect.addEventListener('change', actualizarHoras);
-if (localInput) localInput.addEventListener('change', actualizarHoras);
+if (localInput) localInput.addEventListener('change', () => { aplicarEstadoVentana(); actualizarHoras(); });
 if (ninosSelect) ninosSelect.addEventListener('change', actualizarNinos);
 actualizarNinos();
 actualizarHoras();
@@ -303,8 +314,8 @@ function mostrarConfirmacion(reserva) {
 form.addEventListener('submit', async e => {
   e.preventDefault();
   if (formEnviando) return; // evita doble clic / doble Enter
-  if (!estadoVentana.abierto) {
-    showError(estadoVentana.mensaje || 'Las reservas online están cerradas ahora. Volvé a partir de las 12:00.');
+  if (!localAbiertoAhora()) {
+    showError(estadoVentana.mensaje || 'Las reservas online están cerradas ahora. Volvé a partir de las 00:00.');
     return;
   }
   const nombre = nombreInput.value.trim();

@@ -14,7 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { enviarConfirmacion, hayResend, haySmtp } = require('./mailer');
-const { ventanaAbierta, mensajeVentana } = require('./horario');
+const { estadoVentana, mensajeVentana } = require('./horario');
 
 const ROOT = __dirname;                              // backend/
 const FRONTEND = path.join(ROOT, '..', 'frontend');  // sitio + panel (archivos estáticos)
@@ -490,7 +490,9 @@ async function crearReservaInterna(datos) {
     sillasAltas = 0;
   }
 
-  if (!ventanaAbierta()) return { error: mensajeVentana() };
+  const ventana = estadoVentana();
+  const abierto = sucursal === 'punta' ? ventana.abiertoPunta : ventana.abierto;
+  if (!abierto) return { error: mensajeVentana() };
 
   const lista = await dbListar();
 
@@ -690,8 +692,8 @@ async function rutaApi(req, res, p, u) {
   }
 
   if (p === '/api/estado' && req.method === 'GET') {
-    const abierto = ventanaAbierta();
-    json(res, 200, { ok: true, abierto, mensaje: mensajeVentana(), ahora: new Date().toISOString() });
+    const estado = estadoVentana();
+    json(res, 200, { ok: true, ...estado, ahora: new Date().toISOString() });
     return;
   }
 
