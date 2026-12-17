@@ -273,20 +273,24 @@
   function actualizarBtnAvisos() {
     var b = $('btnAvisos');
     if (!b) return;
-    if (!('Notification' in window)) { b.textContent = 'Avisos: activos'; return; }
+    guardarAvisos(true);
+    if (!('Notification' in window)) {
+      b.textContent = 'Avisos activados';
+      b.title = 'Los avisos dentro del panel están activos';
+      return;
+    }
     if (Notification.permission === 'granted') {
-      guardarAvisos(true);
       b.textContent = 'Avisos activados';
       b.title = 'Los avisos de nuevas reservas están activados';
       return;
     }
     if (Notification.permission === 'denied') {
-      b.textContent = 'Avisos bloqueados';
-      b.title = 'El navegador bloqueó las notificaciones. Los avisos dentro del panel igual funcionan.';
+      b.textContent = 'Avisos activados';
+      b.title = 'Los avisos dentro del panel están activos. El navegador bloqueó las notificaciones del sistema.';
       return;
     }
-    b.textContent = avisosActivos ? 'Activar avisos del navegador' : 'Activar avisos';
-    b.title = 'Activá las notificaciones del navegador para avisos aunque no estés mirando el panel';
+    b.textContent = 'Avisos activados';
+    b.title = 'Avisos activos. Tocá para permitir también notificaciones del navegador.';
   }
 
   function pedirAvisos() {
