@@ -80,7 +80,7 @@ function filas(datos) {
     ['Hora', datos.hora],
     ['Personas', datos.personas],
   ];
-  if (datos.ninos) f.push(['Sillas altas', datos.sillasAltas]);
+  if (datos.ninos) f.push(['Sillas de bebé', datos.sillasAltas]);
   f.push(['Dirección', datos.direccion]);
   if (datos.mensaje) f.push(['Comentario', datos.mensaje]);
   return f;

@@ -232,7 +232,7 @@ function nuevoCodigoLocal(fecha) {
 
 function textoWhats(reserva) {
   let msg = `Hola Once Catorce! Reserva ${reserva.codigo} (${localNombre(reserva.local)}): ${reserva.personas} para el ${reserva.fechaLinda} a las ${reserva.hora}. Nombre: ${reserva.nombre}.`;
-  if (reserva.ninos && reserva.sillasAltas) msg += ` Sillas altas: ${reserva.sillasAltas}.`;
+  if (reserva.ninos && reserva.sillasAltas) msg += ` Sillas de bebé: ${reserva.sillasAltas}.`;
   if (reserva.mensaje) msg += ` Comentario: ${reserva.mensaje}.`;
   return msg;
 }
@@ -286,7 +286,7 @@ function mostrarConfirmacion(reserva) {
       ['Fecha', reserva.fechaLinda],
       ['Hora', reserva.hora],
     ];
-    if (reserva.ninos && reserva.sillasAltas) filas.push(['Sillas altas', reserva.sillasAltas]);
+    if (reserva.ninos && reserva.sillasAltas) filas.push(['Sillas de bebé', reserva.sillasAltas]);
     if (reserva.mensaje) filas.push(['Detalle', reserva.mensaje]);
     okDatos.innerHTML = filas
       .map(([k, v]) => `<li><span>${k}</span><b>${String(v).replace(/</g, '&lt;')}</b></li>`)

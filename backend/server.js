@@ -403,6 +403,16 @@ function gruposDeHora(lista, fecha, hora, sucursal) {
     sucursalDe(r) === sucursal && r.estado !== 'cancelada');
 }
 
+function sillasDeReserva(r) {
+  const n = Number(r.sillasAltas);
+  if (Number.isFinite(n) && n > 0) return Math.min(2, Math.max(0, Math.floor(n)));
+  const msg = String(r.mensaje || '');
+  const m = msg.match(/Sillas (?:altas|de bebé):\s*(\d+)/i);
+  if (m) return Math.min(2, Math.max(0, parseInt(m[1], 10) || 0));
+  if (/Niños\/bebés:\s*sí/i.test(msg)) return 1;
+  return 0;
+}
+
 /* Cada grupo usa la mesa de su tamaño: 1-2 → mesa de 2, 3-4 → de 4,
    5-6 → de 6 y 7-8 → de 8. No se gastan mesas grandes en grupos chicos. */
 function categoriaDe(personas) {
@@ -471,11 +481,11 @@ async function crearReservaInterna(datos) {
   if (!horasDia.length) return { error: 'Los lunes estamos cerrados. Elegí de martes a domingo.' };
   if (!horasDia.includes(hora)) return { error: 'Elegí uno de los horarios disponibles: 19:00, 19:30 o 20:00.' };
   if (!Number.isFinite(personasNum) || personasNum < 1 || personasNum > MAX_PERSONAS) {
-    return { error: 'Las reservas online son para grupos de hasta 8 personas. Para más de 8, escribinos por WhatsApp al 099 268 333.' };
+    return { error: 'Las reservas online son para grupos de hasta 8 personas. Para más de 8, escribinos por WhatsApp al 099 560 402.' };
   }
   if (conNinos) {
     if (!Number.isFinite(sillasAltas) || sillasAltas < 1) sillasAltas = 1;
-    if (sillasAltas > 4) sillasAltas = 4;
+    if (sillasAltas > 2) sillasAltas = 2;
   } else {
     sillasAltas = 0;
   }
@@ -492,14 +502,22 @@ async function crearReservaInterna(datos) {
     (Date.parse(r.creada) || 0) > reciente);
   if (duplicada) return { reserva: duplicada, duplicada: true };
 
-  if (!hayLugar(gruposDeHora(lista, fecha, hora, sucursal), personasNum)) {
+  const usadas = gruposDeHora(lista, fecha, hora, sucursal);
+  if (!hayLugar(usadas, personasNum)) {
     return { error: 'No quedan mesas para ese horario. Elegí otro horario o escribinos por WhatsApp al 099 268 333.' };
+  }
+
+  if (conNinos) {
+    const sillasUsadas = usadas.reduce((n, r) => n + sillasDeReserva(r), 0);
+    if (sillasUsadas + sillasAltas > 2) {
+      return { error: 'En ese horario ya no quedan sillas de bebé disponibles (máximo 2 por local). Podés reservar igual sin silla de bebé o elegir otro horario.' };
+    }
   }
 
   const detalle = [
     mensaje,
     `Correo: ${email}`,
-    conNinos ? `Niños/bebés: sí · Sillas altas: ${sillasAltas}` : 'Niños/bebés: no',
+    conNinos ? `Niños/bebés: sí · Sillas de bebé: ${sillasAltas}` : 'Niños/bebés: no',
   ].filter(Boolean).join(' · ').slice(0, 300);
 
   const reserva = {
