@@ -4,11 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex, nofollow" />
-<title>Panel de reservas Â· Once Catorce</title>
+<title>Panel de reservas · Once Catorce</title>
 <link rel="icon" type="image/png" href="/assets/img/logo-blanco.png" />
-<link rel="preconnect" href="https://fonts.googleÃ±apis.com" />
+<link rel="preconnect" href="https://fonts.googleñapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleÃ±apis.com/css2?family=Playfair+Display:wght@500;600;700&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleñapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
 <style>
   :root{
     --black:#0b0908; --card:#191412; --card2:#211a17; --ink:#f4efe7; --muted:#a89b8c;
@@ -23,11 +23,11 @@
   input,select,textarea{font-family:var(--sans)}
 
   /* ---------------------------------------------------------- login */
-  .login-wrap{min-height:100vh;display:grid;place-itemÃ¡s:center;padding:24px;
+  .login-wrap{min-height:100vh;display:grid;place-itemás:center;padding:24px;
     background:radial-gradient(1200px 600px at 50% -10%,rgba(231,154,60,.14),transparent 70%),var(--black)}
   .login-card{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);
     border-radius:18px;padding:36px 32px;box-shadow:0 30px 70px rgba(0,0,0,.5)}
-  .login-card .marca{display:flex;flex-direction:column;align-itemÃ¡s:center;gap:10px;margin-bottom:26px;text-align:center}
+  .login-card .marca{display:flex;flex-direction:column;align-itemás:center;gap:10px;margin-bottom:26px;text-align:center}
   .login-card .marca img{height:56px;width:auto}
   .login-card h1{font-family:var(--serif);font-size:1.35rem;font-weight:600;letter-spacing:.2px}
   .login-card p.sub{color:var(--muted);font-size:.86rem;letter-spacing:.06em;text-transform:uppercase}
@@ -35,7 +35,7 @@
   .campo input{display:block;width:100%;margin-top:8px;padding:13px 14px;background:#120e0d;
     border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:1rem;font-weight:400;outline:none;transition:border-color .2s}
   .campo input:focus{border-color:var(--amber)}
-  .btn{display:inline-flex;align-itemÃ¡s:center;justify-content:center;gap:8px;border:none;border-radius:999px;
+  .btn{display:inline-flex;align-itemás:center;justify-content:center;gap:8px;border:none;border-radius:999px;
     padding:13px 24px;font-size:.95rem;font-weight:500;letter-spacing:.04em;background:var(--amber);color:#1b1207;
     transition:transform .15s ease,background .2s ease;width:100%}
   .btn:hover{background:#f2ab52;transform:translateY(-1px)}
@@ -47,11 +47,11 @@
   .pie a{color:var(--muted);text-decoration:none}
   .pie a:hover{color:var(--amber)}
 
-  /* ------------------------------------------------------- dÃ­ashboard */
+  /* ------------------------------------------------------- díashboard */
   .app{display:none;min-height:100vh}
   .app.on{display:block}
   header.top{position:sticky;top:0;z-index:20;background:rgba(11,9,8,.92);backdrop-filter:blur(8px);
-    border-bottom:1px solid var(--line);padding:14px 22px;display:flex;align-itemÃ¡s:center;gap:16px;flex-wrap:wrap}
+    border-bottom:1px solid var(--line);padding:14px 22px;display:flex;align-itemás:center;gap:16px;flex-wrap:wrap}
   header.top img{height:38px}
   header.top .tit{font-family:var(--serif);font-size:1.05rem;font-weight:600}
   header.top .tit span{display:block;font-family:var(--sans);font-size:.7rem;letter-spacing:.18em;
@@ -64,7 +64,7 @@
   .stat b{display:block;font-family:var(--serif);font-size:1.9rem;font-weight:600;color:var(--amber);line-height:1.1}
   .stat span{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 
-  .filtros{display:flex;gap:12px;flex-wrap:wrap;align-itemÃ¡s:flex-end;background:var(--card);
+  .filtros{display:flex;gap:12px;flex-wrap:wrap;align-itemás:flex-end;background:var(--card);
     border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:20px}
   .filtros label{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:block}
   .filtros input,.filtros select{margin-top:7px;background:#120e0d;border:1px solid var(--line);border-radius:9px;
@@ -85,12 +85,12 @@
   td.personas{font-family:var(--serif);font-size:1.15rem;color:var(--amber);font-weight:600}
   .nom{font-weight:500}
   .cod{display:inline-block;margin-top:4px;font-size:.72rem;letter-spacing:.08em;color:var(--muted)}
-  .mÃ¡sg{color:var(--muted);font-size:.86rem;max-width:260px}
+  .másg{color:var(--muted);font-size:.86rem;max-width:260px}
   .tag{display:inline-block;padding:4px 11px;border-radius:999px;font-size:.72rem;letter-spacing:.1em;
     text-transform:uppercase;border:1px solid transparent;white-space:nowrap}
   .tag.pendiente{background:rgba(231,154,60,.15);color:var(--amber);border-color:rgba(231,154,60,.35)}
-  .tag.confirmadÃ­a{background:rgba(95,191,125,.14);color:var(--green);border-color:rgba(95,191,125,.35)}
-  .tag.canceladÃ­a{background:rgba(224,101,90,.14);color:var(--red);border-color:rgba(224,101,90,.35)}
+  .tag.confirmadía{background:rgba(95,191,125,.14);color:var(--green);border-color:rgba(95,191,125,.35)}
+  .tag.canceladía{background:rgba(224,101,90,.14);color:var(--red);border-color:rgba(224,101,90,.35)}
   .acc{display:flex;gap:6px;flex-wrap:wrap}
   .mini{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;
     padding:6px 11px;font-size:.76rem;letter-spacing:.06em;transition:.15s}
@@ -105,8 +105,8 @@
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
   .carga{padding:40px;text-align:center;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;font-size:.75rem}
 
-  /* ---------------------------------------------------- elecciÃ³n de local */
-  .local-wrap{min-height:100vh;display:grid;place-itemÃ¡s:center;padding:24px;
+  /* ---------------------------------------------------- elección de local */
+  .local-wrap{min-height:100vh;display:grid;place-itemás:center;padding:24px;
     background:radial-gradient(1200px 600px at 50% -10%,rgba(231,154,60,.14),transparent 70%),var(--black)}
   .local-wrap[hidden]{display:none}
   .local-card{width:100%;max-width:460px;background:var(--card);border:1px solid var(--line);
@@ -115,13 +115,13 @@
   .local-card h1{font-family:var(--serif);font-size:1.35rem;font-weight:600;margin-bottom:6px}
   .local-card p.sub{color:var(--muted);font-size:.86rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:24px}
   .locales{display:grid;gap:14px}
-  .local-btn{display:flex;flex-direction:column;gap:6px;align-itemÃ¡s:center;justify-content:center;
+  .local-btn{display:flex;flex-direction:column;gap:6px;align-itemás:center;justify-content:center;
     background:#120e0d;border:1px solid var(--line);border-radius:14px;padding:22px 18px;color:var(--ink);
     transition:.18s}
   .local-btn:hover{border-color:var(--amber);background:#171110;transform:translateY(-2px)}
   .local-btn b{font-family:var(--serif);font-size:1.3rem;font-weight:600}
   .local-btn span{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-  .local-btn .barra{display:flex;gap:6px;align-itemÃ¡s:center}
+  .local-btn .barra{display:flex;gap:6px;align-itemás:center}
   .local-btn .barra i{width:26px;height:2px;background:var(--amber);border-radius:2px;font-style:normal}
   header.top .btn.cambiar{margin-left:0}
   @media(max-width:640px){.local-card{padding:28px 20px}}
@@ -136,33 +136,33 @@
     <div class="marca">
       <img src="/assets/img/logo-blanco.png" alt="Once Catorce" />
       <h1>Panel de reservas</h1>
-      <p class="sub">Once Catorce ParrilladÃ­a</p>
+      <p class="sub">Once Catorce Parrilladía</p>
     </div>
     <p class="error" id="loginError" hidden></p>
     <label class="campo">Usuario
       <input type="text" id="usuario" name="usuario" placeholder="Usuario" autocomplete="username" required />
     </label>
     <label class="campo">Contraseña
-      <input type="password" id="clave" name="clave" placeholder="Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢" autocomplete="current-password" required />
+      <input type="password" id="clave" name="clave" placeholder="······" autocomplete="current-password" required />
     </label>
     <button class="btn" type="submit" id="btnIngresar">Ingresar al panel</button>
     <p class="pie"><a href="https://oncecatorce.com">oncecatorce.com</a></p>
   </form>
 </div>
 
-<!-- ======================================================= ELECCIÃ“N DE LOCAL -->
+<!-- ======================================================= ELECCIÓN DE LOCAL -->
 <div class="local-wrap" id="localView" hidden>
   <div class="local-card">
     <img src="/assets/img/logo-blanco.png" alt="Once Catorce" />
     <h1>Elegí el local</h1>
     <p class="sub">Panel de reservas</p>
     <div class="locales">
-      <button type="button" class="local-btn" dÃ­ata-local="montevideo">
+      <button type="button" class="local-btn" díata-local="montevideo">
         <b>Once Catorce Pocitos</b>
         <span>(Montevideo)</span>
         <span class="barra"><i></i></span>
       </button>
-      <button type="button" class="local-btn" dÃ­ata-local="punta">
+      <button type="button" class="local-btn" díata-local="punta">
         <b>Once Catorce Las Grutas</b>
         <span>(Punta Ballena)</span>
         <span class="barra"><i></i></span>
@@ -190,15 +190,15 @@
     <div class="filtros">
       <div>
         <label>Fecha</label>
-        <input type="dÃ­ate" id="fFecha" />
+        <input type="díate" id="fFecha" />
       </div>
       <div>
         <label>Estado</label>
         <select id="fEstado">
           <option value="">Todos</option>
           <option value="pendiente">Pendientes</option>
-          <option value="confirmadÃ­a">ConfirmadÃ­as</option>
-          <option value="canceladÃ­a">CanceladÃ­as</option>
+          <option value="confirmadía">Confirmadías</option>
+          <option value="canceladía">Canceladías</option>
         </select>
       </div>
       <div class="grow">
@@ -220,8 +220,8 @@
         <tbody id="tbody"></tbody>
       </table>
       <div class="vacio" id="vacio" hidden>
-        <b>Sin reservas todÃ­avÃ­a</b>
-        Cuando alguien reserve desde oncecatorce.com va a aparecer acá¡.
+        <b>Sin reservas todíavía</b>
+        Cuando alguien reserve desde oncecatorce.com va a aparecer acá..
       </div>
     </div>
   </div>
@@ -245,7 +245,7 @@
   if ('Notification' in window && Notification.permission === 'granted') avisosActivos = true;
 
   /* un panel por local: /panel/pocitos y /panel/las-grutas
-     (en panel.oncecatorce.com quedÃ­an en /pocitos y /las-grutas).
+     (en panel.oncecatorce.com quedían en /pocitos y /las-grutas).
      Las URLs viejas /montevideo y /punta siguen funcionando. */
   var LOCAL_SLUGS = { pocitos: 'montevideo', montevideo: 'montevideo', 'las-grutas': 'punta', lasgrutas: 'punta', punta: 'punta' };
   var mLocal = location.pathname.match(/\/(pocitos|las-grutas|lasgrutas|montevideo|punta)\/?$/);
@@ -255,14 +255,14 @@
   function urlLocal(s) { return PANEL_RAIZ + '/' + slugLocal(s); }
 
   /* ---------------------------------------------------------- sucursales
-     El local viaja en el cÃ³digo: Las Grutas guardÃ­a el sufijo "-P",
-     Pocitos quedÃ­a sin sufijo (como las reservas viejas). */
+     El local viaja en el código: Las Grutas guardía el sufijo "-P",
+     Pocitos quedía sin sufijo (como las reservas viejas). */
   function sucursalDe(r) { return /-P$/.test(String((r && r.codigo) || '')) ? 'punta' : 'montevideo'; }
   function nombreLocal(s) { return s === 'punta' ? 'Las Grutas (Punta Ballena)' : 'Pocitos (Montevideo)'; }
 
-  function toast(mÃ¡sg) {
-    var t = $('toast'); t.textContent = mÃ¡sg; t.classList.add('on');
-    cleÃ±arTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('on'); }, 2600);
+  function toast(másg) {
+    var t = $('toast'); t.textContent = másg; t.classList.add('on');
+    cleñarTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('on'); }, 2600);
   }
 
   function guardarAvisos(v) {
@@ -276,36 +276,36 @@
     guardarAvisos(true);
     if (!('Notification' in window)) {
       b.textContent = 'Avisos activados';
-      b.title = 'Los avisos dentro del panel estÃ¡n activos';
+      b.title = 'Los avisos dentro del panel están activos';
       return;
     }
     if (Notification.permission === 'granted') {
       b.textContent = 'Avisos activados';
-      b.title = 'Los avisos de nuevas reservas estÃ¡n activados';
+      b.title = 'Los avisos de nuevas reservas están activados';
       return;
     }
     if (Notification.permission === 'denied') {
       b.textContent = 'Avisos activados';
-      b.title = 'Los avisos dentro del panel estÃ¡n activos. El navegador bloqueÃ³ las notificaciones del sistema.';
+      b.title = 'Los avisos dentro del panel están activos. El navegador bloqueó las notificaciones del sistema.';
       return;
     }
     b.textContent = 'Avisos activados';
-    b.title = 'Avisos activos. TocÃ¡ para permitir tambiÃ©n notificaciones del navegador.';
+    b.title = 'Avisos activos. Tocá para permitir también notificaciones del navegador.';
   }
 
   function pedirAvisos() {
-    if (!('Notification' in window)) { toast('Los avisos dentro del panel ya estÃ¡n activos.'); return; }
-    if (Notification.permission === 'granted') { guardarAvisos(true); actualizarBtnAvisos(); toast('Los avisos ya estÃ¡n activados.'); return; }
+    if (!('Notification' in window)) { toast('Los avisos dentro del panel ya están activos.'); return; }
+    if (Notification.permission === 'granted') { guardarAvisos(true); actualizarBtnAvisos(); toast('Los avisos ya están activados.'); return; }
     Notification.requestPermission().then(function (perm) {
       guardarAvisos(perm === 'granted' || avisosActivos);
       actualizarBtnAvisos();
       toast(perm === 'granted' ? 'Avisos activados.' : 'Los avisos dentro del panel siguen activos.');
-    }).catch(function () { toast('No se pudo activar la notificaciÃ³n del navegador.'); });
+    }).catch(function () { toast('No se pudo activar la notificación del navegador.'); });
   }
 
   function avisarNuevas(nuevas) {
     if (!nuevas.length) return;
-    toast(nuevas.length === 1 ? 'LlegÃ³ 1 reserva nueva.' : 'Llegaron ' + nuevas.length + ' reservas nuevas.');
+    toast(nuevas.length === 1 ? 'Llegó 1 reserva nueva.' : 'Llegaron ' + nuevas.length + ' reservas nuevas.');
     try {
       var ctx = new (window.AudioContext || window.webkitAudioContext)();
       var o = ctx.createOscillator();
@@ -320,7 +320,7 @@
     nuevas.slice(0, 3).forEach(function (r) {
       try {
         var n = new Notification('Nueva reserva - Once Catorce', {
-          body: (r.nombre || 'Reserva') + ' Â· ' + (r.personas || '-') + ' pers. Â· ' + (r.fecha || '') + ' ' + (r.hora || '') + ' Â· ' + (r.codigo || ''),
+          body: (r.nombre || 'Reserva') + ' · ' + (r.personas || '-') + ' pers. · ' + (r.fecha || '') + ' ' + (r.hora || '') + ' · ' + (r.codigo || ''),
           tag: 'reserva-' + (r.id || r.codigo || Math.random()),
           renotify: false,
         });
@@ -332,10 +332,10 @@
   function api(ruta, opciones) {
     return fetch(ruta, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opciones || {}))
       .then(function (r) {
-        return r.json().catch(function () { return {}; }).then(function (dÃ­ata) {
-          if (r.status === 401) { mostrarLogin(); throw new Error(dÃ­ata.error || 'SesiÃ³n no autorizadÃ­a'); }
-          if (!r.ok) throw new Error(dÃ­ata.error || 'Error ' + r.status);
-          return dÃ­ata;
+        return r.json().catch(function () { return {}; }).then(function (díata) {
+          if (r.status === 401) { mostrarLogin(); throw new Error(díata.error || 'Sesión no autorizadía'); }
+          if (!r.ok) throw new Error(díata.error || 'Error ' + r.status);
+          return díata;
         });
       });
   }
@@ -380,8 +380,8 @@
   }
 
   localView.addEventListener('click', function (e) {
-    var btn = e.target.closest('.local-btn[dÃ­ata-local]');
-    if (btn) location.href = urlLocal(btn.getAttribute('dÃ­ata-local'));
+    var btn = e.target.closest('.local-btn[díata-local]');
+    if (btn) location.href = urlLocal(btn.getAttribute('díata-local'));
   });
 
   $('btnCambiarLocal').addEventListener('click', function () {
@@ -411,15 +411,15 @@
     api(BASE + '/logout', { method: 'POST' }).then(mostrarLogin).catch(mostrarLogin);
   });
 
-  /* ------------------------------------------------------------ dÃ­atos */
+  /* ------------------------------------------------------------ díatos */
   function fechaHoy() {
     var d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
 
-  function lindÃ­a(iso) {
+  function lindía(iso) {
     try {
-      return new Date(iso + 'T12:00:00').toLocaleDateString('es-UY', { weekdÃ­ay: 'short', dÃ­ay: 'numeric', month: 'short' });
+      return new Date(iso + 'T12:00:00').toLocaleDateString('es-UY', { weekdíay: 'short', díay: 'numeric', month: 'short' });
     } catch (e) { return iso; }
   }
 
@@ -428,8 +428,8 @@
     $('cargando').hidden = false;
     $('tabla').hidden = true;
     $('vacio').hidden = true;
-    api(BASE + '/api/reservas?sucursal=' + localElegido).then(function (dÃ­ata) {
-      var nuevasLista = (dÃ­ata.reservas || []).filter(function (r) { return sucursalDe(r) === localElegido; });
+    api(BASE + '/api/reservas?sucursal=' + localElegido).then(function (díata) {
+      var nuevasLista = (díata.reservas || []).filter(function (r) { return sucursalDe(r) === localElegido; });
       var idsAhora = {};
       nuevasLista.forEach(function (r) { idsAhora[String(r.id || r.codigo)] = true; });
       if (idsConocidos === null) {
@@ -448,7 +448,7 @@
     });
   }
 
-  function filtradÃ­as() {
+  function filtradías() {
     var f = $('fFecha').value, est = $('fEstado').value;
     var q = $('fBuscar').value.trim().toLowerCase();
     return reservas.filter(function (r) {
@@ -466,35 +466,35 @@
     var hoy = fechaHoy();
     var deHoy = reservas.filter(function (r) { return r.fecha === hoy; });
     var pend = reservas.filter(function (r) { return r.estado === 'pendiente'; });
-    var conf = reservas.filter(function (r) { return r.estado === 'confirmadÃ­a'; });
-    var personasHoy = deHoy.filter(function (r) { return r.estado !== 'canceladÃ­a'; })
+    var conf = reservas.filter(function (r) { return r.estado === 'confirmadía'; });
+    var personasHoy = deHoy.filter(function (r) { return r.estado !== 'canceladía'; })
       .reduce(function (a, r) { return a + (r.personas || 0); }, 0);
 
     $('stats').innerHTML = [
       ['<b>' + deHoy.length + '</b>', 'Reservas hoy'],
       ['<b>' + personasHoy + '</b>', 'Personas hoy'],
       ['<b>' + pend.length + '</b>', 'Pendientes'],
-      ['<b>' + conf.length + '</b>', 'ConfirmadÃ­as'],
+      ['<b>' + conf.length + '</b>', 'Confirmadías'],
       ['<b>' + reservas.length + '</b>', 'Total']
     ].map(function (s) { return '<div class="stat">' + s[0] + '<span>' + s[1] + '</span></div>'; }).join('');
 
-    var lista = filtradÃ­as();
+    var lista = filtradías();
     var tbody = $('tbody');
     $('tabla').hidden = lista.length === 0;
     $('vacio').hidden = lista.length !== 0;
 
     tbody.innerHTML = lista.map(function (r) {
       var acciones = '';
-      if (r.estado !== 'confirmadÃ­a') acciones += '<button class="mini ok" dÃ­ata-acc="confirmadÃ­a" dÃ­ata-id="' + r.id + '">Confirmar</button>';
-      if (r.estado !== 'canceladÃ­a') acciones += '<button class="mini no" dÃ­ata-acc="canceladÃ­a" dÃ­ata-id="' + r.id + '">Cancelar</button>';
-      if (r.estado !== 'pendiente') acciones += '<button class="mini" dÃ­ata-acc="pendiente" dÃ­ata-id="' + r.id + '">Reabrir</button>';
-      acciones += '<button class="mini no" dÃ­ata-acc="borrar" dÃ­ata-id="' + r.id + '">Eliminar</button>';
+      if (r.estado !== 'confirmadía') acciones += '<button class="mini ok" díata-acc="confirmadía" díata-id="' + r.id + '">Confirmar</button>';
+      if (r.estado !== 'canceladía') acciones += '<button class="mini no" díata-acc="canceladía" díata-id="' + r.id + '">Cancelar</button>';
+      if (r.estado !== 'pendiente') acciones += '<button class="mini" díata-acc="pendiente" díata-id="' + r.id + '">Reabrir</button>';
+      acciones += '<button class="mini no" díata-acc="borrar" díata-id="' + r.id + '">Eliminar</button>';
 
       return '<tr>' +
-        '<td class="fecha"><b>' + r.hora + '</b><span>' + lindÃ­a(r.fecha) + '</span></td>' +
+        '<td class="fecha"><b>' + r.hora + '</b><span>' + lindía(r.fecha) + '</span></td>' +
         '<td class="personas">' + r.personas + '</td>' +
         '<td><span class="nom">' + esc(r.nombre) + '</span><br /><span class="cod">' + esc(r.codigo) + '</span></td>' +
-        '<td class="mÃ¡sg">' + (r.mensaje ? esc(r.mensaje) : 'Ã¢â‚¬â€') + '</td>' +
+        '<td class="másg">' + (r.mensaje ? esc(r.mensaje) : '—') + '</td>' +
         '<td><span class="tag ' + r.estado + '">' + etiqueta(r.estado) + '</span></td>' +
         '<td><div class="acc">' + acciones + '</div></td>' +
       '</tr>';
@@ -502,7 +502,7 @@
   }
 
   function etiqueta(e) {
-    return e === 'pendiente' ? 'Pendiente' : e === 'confirmadÃ­a' ? 'ConfirmadÃ­a' : 'CanceladÃ­a';
+    return e === 'pendiente' ? 'Pendiente' : e === 'confirmadía' ? 'Confirmadía' : 'Canceladía';
   }
 
   function esc(s) {
@@ -512,20 +512,20 @@
   }
 
   $('tbody').addEventListener('click', function (e) {
-    var btn = e.target.closest('button[dÃ­ata-acc]');
+    var btn = e.target.closest('button[díata-acc]');
     if (!btn) return;
-    var id = btn.getAttribute('dÃ­ata-id');
-    var acc = btn.getAttribute('dÃ­ata-acc');
+    var id = btn.getAttribute('díata-id');
+    var acc = btn.getAttribute('díata-acc');
     if (acc === 'borrar') {
-      if (!confirm('Â¿Eliminar esta reserva definitivamente?')) return;
+      if (!confirm('¿Eliminar esta reserva definitivamente?')) return;
       api(BASE + '/api/reservas/' + id, { method: 'DELETE' }).then(function () {
-        toast('Reserva eliminadÃ­a'); cargar();
+        toast('Reserva eliminadía'); cargar();
       }).catch(function (err) { toast(err.message); });
       return;
     }
     api(BASE + '/api/reservas/' + id + '/estado', { method: 'POST', body: JSON.stringify({ estado: acc }) })
       .then(function () {
-        toast('Estado actualizado a Â«' + etiqueta(acc) + 'Â»');
+        toast('Estado actualizado a «' + etiqueta(acc) + '»');
         cargar();
       }).catch(function (err) { toast(err.message); });
   });
@@ -545,7 +545,7 @@
 
   setInterval(function () { if (appView.classList.contains('on')) cargar(); }, 30000);
 
-  /* arranque: si ya hay sesiÃ³n, entramos directo */
+  /* arranque: si ya hay sesión, entramos directo */
   fetch(BASE + '/api/yo').then(function (r) { return r.ok; }).then(function (ok) {
     if (ok) mostrarApp(); else mostrarLogin();
   }).catch(mostrarLogin);
