@@ -142,7 +142,7 @@
     <label class="campo">Usuario
       <input type="text" id="usuario" name="usuario" placeholder="Usuario" autocomplete="username" required />
     </label>
-    <label class="campo">ContraseÃ±a
+    <label class="campo">Contraseña
       <input type="password" id="clave" name="clave" placeholder="Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢" autocomplete="current-password" required />
     </label>
     <button class="btn" type="submit" id="btnIngresar">Ingresar al panel</button>
@@ -154,7 +154,7 @@
 <div class="local-wrap" id="localView" hidden>
   <div class="local-card">
     <img src="/assets/img/logo-blanco.png" alt="Once Catorce" />
-    <h1>ElegÃ­ el local</h1>
+    <h1>Elegí el local</h1>
     <p class="sub">Panel de reservas</p>
     <div class="locales">
       <button type="button" class="local-btn" dÃ­ata-local="montevideo">
@@ -175,13 +175,13 @@
 <div class="app" id="appView">
   <header class="top">
     <img src="/assets/img/logo-blanco.png" alt="Once Catorce" />
-    <div class="tit">Reservas<span id="titLocal">Panel de administraciÃ³n</span></div>
+    <div class="tit">Reservas<span id="titLocal">Panel de administración</span></div>
     <div class="spacer"></div>
     <a class="btn ghost" href="/api/reservas.csv" id="btnCsv">Descargar CSV</a>
     <button class="btn ghost" id="btnCambiarLocal">Cambiar local</button>
     <button class="btn ghost" id="btnAvisos">Avisos activados</button>
     <button class="btn ghost" id="btnRefrescar">Actualizar</button>
-    <button class="btn ghost" id="btnSalir">Cerrar sesiÃ³n</button>
+    <button class="btn ghost" id="btnSalir">Cerrar sesión</button>
   </header>
 
   <div class="wrap">
@@ -203,7 +203,7 @@
       </div>
       <div class="grow">
         <label>Buscar</label>
-        <input type="text" id="fBuscar" placeholder="Nombre, cÃ³digo o comentario..." />
+        <input type="text" id="fBuscar" placeholder="Nombre, código o comentario..." />
       </div>
       <button class="btn ghost" id="btnLimpiar" type="button">Limpiar</button>
     </div>
@@ -221,7 +221,7 @@
       </table>
       <div class="vacio" id="vacio" hidden>
         <b>Sin reservas todÃ­avÃ­a</b>
-        Cuando alguien reserve desde oncecatorce.com va a aparecer acÃ¡.
+        Cuando alguien reserve desde oncecatorce.com va a aparecer acá¡.
       </div>
     </div>
   </div>
@@ -360,8 +360,8 @@
     loginView.style.display = 'none';
     localView.hidden = true;
     appView.classList.add('on');
-    $('titLocal').textContent = 'Panel Â· Once Catorce ' + nombreLocal(localElegido);
-    document.title = 'Reservas Â· Once Catorce ' + nombreLocal(localElegido);
+    $('titLocal').textContent = 'Panel · Once Catorce ' + nombreLocal(localElegido);
+    document.title = 'Reservas · Once Catorce ' + nombreLocal(localElegido);
     $('btnCsv').setAttribute('href', BASE + '/api/reservas.csv?sucursal=' + localElegido);
     // limpia lo que mostraba el otro local mientras carga
     $('stats').innerHTML = '';
