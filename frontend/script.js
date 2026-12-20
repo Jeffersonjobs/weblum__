@@ -84,6 +84,7 @@ const fechaInput = document.getElementById('rFecha');
 const horaSelect = document.getElementById('rHora');
 const nombreInput = document.getElementById('rNombre');
 const emailInput = document.getElementById('rEmail');
+const telefonoInput = document.getElementById('rTelefono');
 const personasSelect = document.getElementById('rPersonas');
 const mensajeInput = document.getElementById('rMensaje');
 const localInput = document.getElementById('rLocal');
@@ -242,7 +243,7 @@ function nuevoCodigoLocal(fecha) {
 }
 
 function textoWhats(reserva) {
-  let msg = `Hola Once Catorce! Reserva ${reserva.codigo} (${localNombre(reserva.local)}): ${reserva.personas} para el ${reserva.fechaLinda} a las ${reserva.hora}. Nombre: ${reserva.nombre}.`;
+  let msg = `Hola Once Catorce! Reserva ${reserva.codigo} (${localNombre(reserva.local)}): ${reserva.personas} para el ${reserva.fechaLinda} a las ${reserva.hora}. Nombre: ${reserva.nombre}. WhatsApp: ${reserva.telefono || '-'}.`;
   if (reserva.ninos && reserva.sillasAltas) msg += ` Sillas de bebé: ${reserva.sillasAltas}.`;
   if (reserva.mensaje) msg += ` Comentario: ${reserva.mensaje}.`;
   return msg;
@@ -292,6 +293,7 @@ function mostrarConfirmacion(reserva) {
     const filas = [
       ['Local', localNombre(reserva.local)],
       ['Nombre', reserva.nombre],
+      ['WhatsApp', reserva.telefono || '-'],
       ['Correo', reserva.email],
       ['Personas', reserva.personas],
       ['Fecha', reserva.fechaLinda],
@@ -321,6 +323,13 @@ form.addEventListener('submit', async e => {
   const nombre = nombreInput.value.trim();
   const fecha = fechaInput.value;
   if (nombre.length < 2) { showError('Contanos tu nombre para la reserva.'); nombreInput.focus(); return; }
+  const telefono = (telefonoInput ? telefonoInput.value : '').trim();
+  const telDigitos = telefono.replace(/\D/g, '');
+  if (telDigitos.length < 8 || telDigitos.length > 15) {
+    showError('Escribí un número de WhatsApp válido para poder contactarte.');
+    if (telefonoInput) telefonoInput.focus();
+    return;
+  }
   const email = emailInput.value.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
     showError('Escribí un correo válido para enviarte la confirmación.'); emailInput.focus(); return;
@@ -349,7 +358,7 @@ form.addEventListener('submit', async e => {
   const sucursal = localActual();
   const fechaLinda = fechaObj.toLocaleDateString('es-UY', { weekday: 'long', day: 'numeric', month: 'long' });
   const payload = {
-    nombre, email, personas, fecha, hora, mensaje, sucursal,
+    nombre, telefono, email, personas, fecha, hora, mensaje, sucursal,
     ninos: conNinos ? 'si' : 'no', sillasAltas,
   };
 
@@ -371,7 +380,7 @@ form.addEventListener('submit', async e => {
     }
     mostrarConfirmacion({
       codigo: data.codigo || nuevoCodigoLocal(fecha),
-      nombre, email, personas, fechaLinda, hora, mensaje,
+      nombre, telefono, email, personas, fechaLinda, hora, mensaje,
       ninos: conNinos, sillasAltas,
       local: data.sucursal || sucursal,
       correo: data.correo || null,

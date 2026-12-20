@@ -128,11 +128,31 @@ async function dbListar() {
 
 async function dbInsertar(reserva) {
   if (haySupabase()) {
-    const filas = await supabase('/rest/v1/reservas', {
-      method: 'POST',
-      headers: { Prefer: 'return=representation' },
-      body: JSON.stringify(reserva),
-    });
+    let filas;
+    try {
+      filas = await supabase('/rest/v1/reservas', {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify(reserva),
+      });
+    } catch (e) {
+      // compatibilidad: si la tabla no tiene la columna telefono, reintentar sin ella
+      if (reserva && reserva.telefono && /telefono|column|schema|PGRST/i.test(String(e && e.message))) {
+        const copia = { ...reserva };
+        delete copia.telefono;
+        filas = await supabase('/rest/v1/reservas', {
+          method: 'POST',
+          headers: { Prefer: 'return=representation' },
+          body: JSON.stringify(copia),
+        });
+        const fila = Array.isArray(filas) ? filas[0] : filas;
+        const guardada = Object.assign({}, fila || copia, { telefono: reserva.telefono });
+        reservas = ordenar([...reservas.filter(r => r.id !== guardada.id), guardada]);
+        saveReservas();
+        return guardada;
+      }
+      throw e;
+    }
     const fila = Array.isArray(filas) ? filas[0] : filas;
     reservas = ordenar([...reservas.filter(r => r.id !== reserva.id), fila || reserva]);
     saveReservas();
@@ -464,6 +484,7 @@ function crearReserva(datos) {
 
 async function crearReservaInterna(datos) {
   const nombre = limpiarTexto(datos.nombre, 80);
+  const telefono = normalizarTelefono(datos.telefono || datos.whatsapp || datos.celular);
   const email = limpiarTexto(datos.email, 120).toLowerCase();
   const fecha = limpiarTexto(datos.fecha, 10);
   const hora = limpiarTexto(datos.hora, 5);
@@ -475,6 +496,7 @@ async function crearReservaInterna(datos) {
   let sillasAltas = parseInt(String(datos.sillasAltas == null ? '' : datos.sillasAltas).replace(/\D/g, ''), 10);
 
   if (nombre.length < 2) return { error: 'Contanos tu nombre para la reserva.' };
+  if (!telefono) return { error: 'Necesitamos un número de WhatsApp válido para poder contactarte.' };
   if (!esEmailValido(email)) return { error: 'Necesitamos un correo válido para enviarte la confirmación.' };
   if (!esFechaValida(fecha)) return { error: 'Elegí una fecha válida (hoy en adelante, hasta 60 días).' };
   const horasDia = horasDeFecha(fecha);
@@ -518,6 +540,7 @@ async function crearReservaInterna(datos) {
 
   const detalle = [
     mensaje,
+    `WhatsApp: ${telefono}`,
     `Correo: ${email}`,
     conNinos ? `Niños/bebés: sí · Sillas de bebé: ${sillasAltas}` : 'Niños/bebés: no',
   ].filter(Boolean).join(' · ').slice(0, 300);
@@ -526,6 +549,7 @@ async function crearReservaInterna(datos) {
     id: crypto.randomUUID ? crypto.randomUUID() : crypto.randomBytes(16).toString('hex'),
     codigo: nuevoCodigo(fecha) + (sucursal === 'punta' ? '-P' : ''),
     nombre,
+    telefono,
     personas: personasNum,
     fecha,
     hora,
@@ -563,6 +587,7 @@ async function crearReservaInterna(datos) {
     correo = await enviarConfirmacion({
       email,
       nombre,
+      telefono,
       codigo: fila.codigo,
       local: SUCURSALES[sucursal],
       fechaLinda: fechaLarga(fecha),
@@ -716,9 +741,9 @@ async function rutaApi(req, res, p, u) {
     let lista;
     try { lista = await dbListar(); } catch (e) { lista = reservas; }
     lista = filtrarPorSucursal(lista, u.searchParams.get('sucursal'));
-    const filas = [['codigo', 'sucursal', 'fecha', 'hora', 'personas', 'nombre', 'mensaje', 'estado', 'creada']];
+    const filas = [['codigo', 'sucursal', 'fecha', 'hora', 'personas', 'nombre', 'whatsapp', 'mensaje', 'estado', 'creada']];
     ordenar(lista).forEach(r => filas.push([
-      r.codigo, SUCURSALES[sucursalDe(r)], r.fecha, r.hora, r.personas, r.nombre, r.mensaje || '', r.estado, r.creada,
+      r.codigo, SUCURSALES[sucursalDe(r)], r.fecha, r.hora, r.personas, r.nombre, telefonoDeReserva(r), r.mensaje || '', r.estado, r.creada,
     ]));
     const csv = '\uFEFF' + filas.map(f => f.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
     responder(res, 200, csv, {

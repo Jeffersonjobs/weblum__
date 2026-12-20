@@ -89,8 +89,8 @@
   .tag{display:inline-block;padding:4px 11px;border-radius:999px;font-size:.72rem;letter-spacing:.1em;
     text-transform:uppercase;border:1px solid transparent;white-space:nowrap}
   .tag.pendiente{background:rgba(231,154,60,.15);color:var(--amber);border-color:rgba(231,154,60,.35)}
-  .tag.confirmadía{background:rgba(95,191,125,.14);color:var(--green);border-color:rgba(95,191,125,.35)}
-  .tag.canceladía{background:rgba(224,101,90,.14);color:var(--red);border-color:rgba(224,101,90,.35)}
+  .tag.confirmada{background:rgba(95,191,125,.14);color:var(--green);border-color:rgba(95,191,125,.35)}
+  .tag.cancelada{background:rgba(224,101,90,.14);color:var(--red);border-color:rgba(224,101,90,.35)}
   .acc{display:flex;gap:6px;flex-wrap:wrap}
   .mini{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;
     padding:6px 11px;font-size:.76rem;letter-spacing:.06em;transition:.15s}
@@ -157,12 +157,12 @@
     <h1>Elegí el local</h1>
     <p class="sub">Panel de reservas</p>
     <div class="locales">
-      <button type="button" class="local-btn" díata-local="montevideo">
+      <button type="button" class="local-btn" data-local="montevideo">
         <b>Once Catorce Pocitos</b>
         <span>(Montevideo)</span>
         <span class="barra"><i></i></span>
       </button>
-      <button type="button" class="local-btn" díata-local="punta">
+      <button type="button" class="local-btn" data-local="punta">
         <b>Once Catorce Las Grutas</b>
         <span>(Punta Ballena)</span>
         <span class="barra"><i></i></span>
@@ -197,8 +197,8 @@
         <select id="fEstado">
           <option value="">Todos</option>
           <option value="pendiente">Pendientes</option>
-          <option value="confirmadía">Confirmadías</option>
-          <option value="canceladía">Canceladías</option>
+          <option value="confirmada">Confirmadías</option>
+          <option value="cancelada">Canceladías</option>
         </select>
       </div>
       <div class="grow">
@@ -213,7 +213,7 @@
       <table id="tabla" hidden>
         <thead>
           <tr>
-            <th>Fecha y hora</th><th>Personas</th><th>Cliente</th><th>Comentario</th>
+            <th>Día y hora de la reserva</th><th>Personas</th><th>Cliente</th><th>WhatsApp</th><th>Comentario</th>
             <th>Estado</th><th>Acciones</th>
           </tr>
         </thead>
@@ -380,8 +380,8 @@
   }
 
   localView.addEventListener('click', function (e) {
-    var btn = e.target.closest('.local-btn[díata-local]');
-    if (btn) location.href = urlLocal(btn.getAttribute('díata-local'));
+    var btn = e.target.closest('.local-btn[data-local]');
+    if (btn) location.href = urlLocal(btn.getAttribute('data-local'));
   });
 
   $('btnCambiarLocal').addEventListener('click', function () {
@@ -417,7 +417,7 @@
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
 
-  function lindía(iso) {
+  function linda(iso) {
     try {
       return new Date(iso + 'T12:00:00').toLocaleDateString('es-UY', { weekdíay: 'short', díay: 'numeric', month: 'short' });
     } catch (e) { return iso; }
@@ -448,14 +448,14 @@
     });
   }
 
-  function filtradías() {
+  function filtradas() {
     var f = $('fFecha').value, est = $('fEstado').value;
     var q = $('fBuscar').value.trim().toLowerCase();
     return reservas.filter(function (r) {
       if (f && r.fecha !== f) return false;
       if (est && r.estado !== est) return false;
       if (q) {
-        var heno = (r.nombre + ' ' + r.codigo + ' ' + (r.mensaje || '')).toLowerCase();
+        var heno = (r.nombre + ' ' + r.codigo + ' ' + (r.mensaje || '') + ' ' + telefonoDe(r) + ' ' + (r.fecha || '')).toLowerCase();
         if (heno.indexOf(q) < 0) return false;
       }
       return true;
@@ -466,8 +466,8 @@
     var hoy = fechaHoy();
     var deHoy = reservas.filter(function (r) { return r.fecha === hoy; });
     var pend = reservas.filter(function (r) { return r.estado === 'pendiente'; });
-    var conf = reservas.filter(function (r) { return r.estado === 'confirmadía'; });
-    var personasHoy = deHoy.filter(function (r) { return r.estado !== 'canceladía'; })
+    var conf = reservas.filter(function (r) { return r.estado === 'confirmada'; });
+    var personasHoy = deHoy.filter(function (r) { return r.estado !== 'cancelada'; })
       .reduce(function (a, r) { return a + (r.personas || 0); }, 0);
 
     $('stats').innerHTML = [
@@ -478,20 +478,20 @@
       ['<b>' + reservas.length + '</b>', 'Total']
     ].map(function (s) { return '<div class="stat">' + s[0] + '<span>' + s[1] + '</span></div>'; }).join('');
 
-    var lista = filtradías();
+    var lista = filtradas();
     var tbody = $('tbody');
     $('tabla').hidden = lista.length === 0;
     $('vacio').hidden = lista.length !== 0;
 
     tbody.innerHTML = lista.map(function (r) {
       var acciones = '';
-      if (r.estado !== 'confirmadía') acciones += '<button class="mini ok" díata-acc="confirmadía" díata-id="' + r.id + '">Confirmar</button>';
-      if (r.estado !== 'canceladía') acciones += '<button class="mini no" díata-acc="canceladía" díata-id="' + r.id + '">Cancelar</button>';
-      if (r.estado !== 'pendiente') acciones += '<button class="mini" díata-acc="pendiente" díata-id="' + r.id + '">Reabrir</button>';
-      acciones += '<button class="mini no" díata-acc="borrar" díata-id="' + r.id + '">Eliminar</button>';
+      if (r.estado !== 'confirmada') acciones += '<button class="mini ok" data-acc="confirmada" data-id="' + r.id + '">Confirmar</button>';
+      if (r.estado !== 'cancelada') acciones += '<button class="mini no" data-acc="cancelada" data-id="' + r.id + '">Cancelar</button>';
+      if (r.estado !== 'pendiente') acciones += '<button class="mini" data-acc="pendiente" data-id="' + r.id + '">Reabrir</button>';
+      acciones += '<button class="mini no" data-acc="borrar" data-id="' + r.id + '">Eliminar</button>';
 
       return '<tr>' +
-        '<td class="fecha"><b>' + r.hora + '</b><span>' + lindía(r.fecha) + '</span></td>' +
+        '<td class="fecha"><b>' + r.hora + '</b><span>' + linda(r.fecha) + '</span></td>' +
         '<td class="personas">' + r.personas + '</td>' +
         '<td><span class="nom">' + esc(r.nombre) + '</span><br /><span class="cod">' + esc(r.codigo) + '</span></td>' +
         '<td class="másg">' + (r.mensaje ? esc(r.mensaje) : '—') + '</td>' +
@@ -502,7 +502,7 @@
   }
 
   function etiqueta(e) {
-    return e === 'pendiente' ? 'Pendiente' : e === 'confirmadía' ? 'Confirmadía' : 'Canceladía';
+    return e === 'pendiente' ? 'Pendiente' : e === 'confirmada' ? 'Confirmadía' : 'Canceladía';
   }
 
   function esc(s) {
@@ -512,10 +512,10 @@
   }
 
   $('tbody').addEventListener('click', function (e) {
-    var btn = e.target.closest('button[díata-acc]');
+    var btn = e.target.closest('button[data-acc]');
     if (!btn) return;
-    var id = btn.getAttribute('díata-id');
-    var acc = btn.getAttribute('díata-acc');
+    var id = btn.getAttribute('data-id');
+    var acc = btn.getAttribute('data-acc');
     if (acc === 'borrar') {
       if (!confirm('¿Eliminar esta reserva definitivamente?')) return;
       api(BASE + '/api/reservas/' + id, { method: 'DELETE' }).then(function () {
