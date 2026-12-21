@@ -94,7 +94,7 @@
     <div class="wrap">
       <p class="script-accent reveal">La casa</p>
       <h2 class="lined reveal">Una parrilla contemporánea</h2>
-      <p class="intro-text reveal">Reservá tu mesa por WhatsApp. Elegí el local (Pocitos o Las Grutas) y escribinos el día, la hora y la cantidad de personas.</p>
+      <p class="intro-text reveal">Reservá tu mesa en Las Grutas por la web, o escribinos por WhatsApp para reservar en Pocitos.</p>
       <div class="stats reveal">
         <div class="stat"><strong>Fuego de leña</strong><span>Cocción a la vista</span></div>
         <div class="stat"><strong>De estación</strong><span>Producto fresco</span></div>
@@ -220,7 +220,7 @@
           </li>
           <li>
             <span>Grupos</span>
-            <p class="services-inline">Reservas por WhatsApp para Pocitos y Las Grutas. <a href="https://wa.me/59899560402?text=Hola%20Once%20Catorce!%20Quiero%20hacer%20una%20reserva." target="_blank" rel="noopener">Escribinos al 099 560 402</a>.</p>
+            <p class="services-inline"><b>Pocitos:</b> reservas por WhatsApp al <a href="https://wa.me/59899560402?text=Hola%20Once%20Catorce!%20Quiero%20hacer%20una%20reserva%20en%20Pocitos%20(Montevideo).%20D%C3%ADa:%20%20Hora:%20%20Personas:%20" target="_blank" rel="noopener">099 560 402</a>. <b>Las Grutas:</b> reserva online desde este formulario.</p>
           </li>
           <li>
             <span>Instagram</span>
@@ -228,21 +228,96 @@
           </li>
         </ul>
       </div>
-      <div class="reserva-form reveal" id="reservasWhatsApp">
-        <div class="form-fields">
-          <h3>Reservá por WhatsApp</h3>
-          <p class="form-sub">Por ahora tomamos las reservas por WhatsApp. Elegí el local y escribinos con el día, la hora y la cantidad de personas.</p>
-
-          <div class="wa-reserva-opciones" style="display:grid;gap:14px;margin-top:18px">
-            <a class="btn btn-wa" href="https://wa.me/59899560402?text=Hola%20Once%20Catorce!%20Quiero%20hacer%20una%20reserva%20en%20Pocitos%20(Montevideo).%20D%C3%ADa:%20%20Hora:%20%20Personas:%20" target="_blank" rel="noopener" style="justify-content:center;width:100%">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:18px;height:18px"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5.1-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.3-.4 0-.5.1-.7l.4-.5c.1-.2.1-.3 0-.5L9.4 8.6c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.2-.7.5-.2.3-.9 1-.9 2.4s1 2.8 1.1 3c.1.2 1.9 2.9 4.6 4 .6.3 1.1.4 1.5.6.6.2 1.2.2 1.6.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.5-.2z"/></svg>
-              Reservar en Pocitos por WhatsApp
-            </a>
-            <a class="btn btn-wa" href="https://wa.me/59899560402?text=Hola%20Once%20Catorce!%20Quiero%20hacer%20una%20reserva%20en%20Las%20Grutas%20(Punta%20Ballena).%20D%C3%ADa:%20%20Hora:%20%20Personas:%20" target="_blank" rel="noopener" style="justify-content:center;width:100%">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:18px;height:18px"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5.1-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.3-.4 0-.5.1-.7l.4-.5c.1-.2.1-.3 0-.5L9.4 8.6c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.2-.7.5-.2.3-.9 1-.9 2.4s1 2.8 1.1 3c.1.2 1.9 2.9 4.6 4 .6.3 1.1.4 1.5.6.6.2 1.2.2 1.6.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.5-.2z"/></svg>
-              Reservar en Las Grutas por WhatsApp
-            </a>
+      <form class="reserva-form reveal" id="formReserva" novalidate>
+        <div class="form-fields" id="formFields">
+          <h3>Reservá tu mesa</h3>
+          <p class="form-sub">Completá los datos y quedás anotado. Guardamos tu reserva y te damos un código de confirmación.</p>
+          <p class="form-note" style="margin:0 0 14px;color:#d8cfc7"><b>Pocitos:</b> <a href="https://wa.me/59899560402?text=Hola%20Once%20Catorce!%20Quiero%20hacer%20una%20reserva%20en%20Pocitos%20(Montevideo).%20D%C3%ADa:%20%20Hora:%20%20Personas:%20" target="_blank" rel="noopener" style="color:#e79a3c">reservar por WhatsApp</a>. <b>Las Grutas:</b> completá este formulario.</p>
+          <p class="form-error" id="formError" role="alert" hidden></p>
+          <div id="avisoPocitosWa" hidden style="margin:0 0 14px;padding:14px;border:1px solid rgba(231,154,60,.35);border-radius:10px;background:rgba(231,154,60,.08);color:#f4efe9"><b>Pocitos se reserva por WhatsApp.</b><br><a href="https://wa.me/59899560402?text=Hola%20Once%20Catorce!%20Quiero%20hacer%20una%20reserva%20en%20Pocitos%20(Montevideo).%20D%C3%ADa:%20%20Hora:%20%20Personas:%20" target="_blank" rel="noopener" style="color:#e79a3c;text-decoration:underline">Abrir WhatsApp de Pocitos (099 560 402)</a></div>
+          <p class="form-cerrado" id="formCerrado" role="status" hidden></p>
+          <label>Local
+            <select id="rLocal" name="local">
+              <option value="montevideo">Once Catorce Pocitos (Montevideo) — por WhatsApp</option>
+              <option value="punta" selected>Once Catorce Las Grutas (Punta Ballena) — reserva online</option>
+            </select>
+          </label>
+          <label>Nombre
+            <input type="text" id="rNombre" name="nombre" placeholder="Tu nombre" autocomplete="name" required />
+          </label>
+          <label>WhatsApp
+            <input type="tel" id="rTelefono" name="telefono" placeholder="099 123 456" autocomplete="tel" inputmode="tel" required />
+          </label>
+          <label>Correo electrónico
+            <input type="email" id="rEmail" name="email" placeholder="tu@correo.com" autocomplete="email" required />
+          </label>
+          <div class="form-2col">
+            <label>Personas (incluí niños)
+              <select id="rPersonas" name="personas">
+                <option>1 persona</option>
+                <option selected>2 personas</option>
+                <option>3 personas</option>
+                <option>4 personas</option>
+                <option>5 personas</option>
+                <option>6 personas</option>
+                <option>7 personas</option>
+                <option>8 personas</option>
+              </select>
+            </label>
+            <label>Fecha
+              <input type="date" id="rFecha" name="fecha" required />
+            </label>
           </div>
+          <label>Hora
+            <select id="rHora" name="hora" disabled>
+              <option value="">Elegí la fecha</option>
+            </select>
+          </label>
+          <div class="form-2col">
+            <label>¿Venís con niños o bebés?
+              <select id="rNinos" name="ninos">
+                <option value="no" selected>No</option>
+                <option value="si">Sí</option>
+              </select>
+            </label>
+            <label id="sillasWrap" hidden>Sillas de bebé necesarias
+              <select id="rSillas" name="sillasAltas">
+                <option value="1" selected>1</option>
+                <option value="2">2</option>
+              </select>
+            </label>
+          </div>
+          <label>Comentario (opcional)
+            <textarea id="rMensaje" name="mensaje" rows="3" placeholder="Cumpleaños, alergias, ubicación preferida..."></textarea>
+          </label>
+          <button type="submit" class="btn btn-wa" id="btnReservar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+            Reservar mesa
+          </button>
+          <p class="form-note">Solicitudes online de 00:00 a 19:00. Horarios de mesa: 19:00, 19:30 y 20:00. Lunes cerrado. Hasta 8 personas: para grupos más grandes escribinos por WhatsApp al <a href="https://wa.me/59899560402?text=Hola%20Once%20Catorce!%20Quiero%20hacer%20una%20reserva%20para%20un%20grupo%20grande." target="_blank" rel="noopener">099 560 402</a>. Te enviamos la confirmación por correo.</p>
+          <div class="form-alt">
+            <a href="https://wa.me/59899268333?text=Hola%20Once%20Catorce!%20Tengo%20una%20consulta." target="_blank" rel="noopener">Consultas por WhatsApp</a>
+            <span>·</span>
+            <a href="tel:+59899268333">Llamar 099 268 333</a>
+          </div>
+        </div>
+        <div class="reserva-ok" id="reservaOk" hidden>
+          <div class="ok-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+          <h3>¡Reserva guardada!</h3>
+          <p class="ok-code">Código <strong id="okCodigo"></strong></p>
+          <ul class="ok-datos" id="okDatos"></ul>
+          <p class="form-note" id="okDireccion">Te esperamos en Once Catorce Pocitos (Montevideo), Libertad 2436, 11300 Montevideo, Departamento de Montevideo. Guardá el código: si querés cambiar o cancelar la reserva, escribinos por WhatsApp y mencionalo.</p>
+          <div class="form-2col">
+            <a class="btn btn-wa" id="okWhats" href="https://wa.me/59899268333" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5.1-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.3-.4 0-.5.1-.7l.4-.5c.1-.2.1-.3 0-.5L9.4 8.6c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.2-.7.5-.2.3-.9 1-.9 2.4s1 2.8 1.1 3c.1.2 1.9 2.9 4.6 4 .6.3 1.1.4 1.5.6.6.2 1.2.2 1.6.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.5-.2z"/></svg>
+              Avisar por WhatsApp
+            </a>
+            <button type="button" class="btn" id="btnNueva">Hacer otra reserva</button>
+          </div>
+        </div>
+      </form>
 
           <p class="form-note" style="margin-top:18px">Indicá <b>local</b>, <b>día</b>, <b>hora</b>, <b>cantidad de personas</b> y tu <b>nombre</b>. Si venís con niños/bebés, avisarnos también.</p>
           <div class="form-alt">

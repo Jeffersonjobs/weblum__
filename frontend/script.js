@@ -110,6 +110,25 @@ function localActual() { return localInput && localInput.value === 'punta' ? 'pu
 function localNombre(v) { return LOCALES[v] || LOCALES.montevideo; }
 function localDireccion(v) { return DIRECCIONES[v] || DIRECCIONES.montevideo; }
 
+function actualizarModoPocitos() {
+  const esPocitos = localActual() === 'montevideo';
+  const aviso = document.getElementById('avisoPocitosWa');
+  if (aviso) aviso.hidden = !esPocitos;
+  const btn = document.getElementById('btnReservar');
+  if (btn) {
+    btn.disabled = esPocitos;
+    btn.style.opacity = esPocitos ? '.55' : '';
+    btn.style.cursor = esPocitos ? 'not-allowed' : '';
+  }
+  const campos = ['rNombre', 'rTelefono', 'rEmail', 'rPersonas', 'rFecha', 'rHora', 'rNinos', 'rSillas', 'rMensaje'];
+  campos.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = esPocitos;
+  });
+  if (formCerrado && esPocitos) { formCerrado.hidden = true; formCerrado.textContent = ''; }
+  if (esPocitos) showError('');
+}
+
 // Horarios de reserva: martes a domingo a las 19:00, 19:30 y 20:00.
 const HORAS_RESERVA = ['19:00', '19:30', '20:00'];
 const MSG_LUNES = 'Los lunes estamos cerrados. Elegí de martes a domingo, por favor.';
@@ -225,11 +244,12 @@ function actualizarNinos() {
 
 ['input', 'change'].forEach(ev => fechaInput.addEventListener(ev, actualizarHoras));
 if (personasSelect) personasSelect.addEventListener('change', actualizarHoras);
-if (localInput) localInput.addEventListener('change', () => { aplicarEstadoVentana(); actualizarHoras(); });
+if (localInput) localInput.addEventListener('change', () => { actualizarModoPocitos(); aplicarEstadoVentana(); actualizarHoras(); });
 if (ninosSelect) ninosSelect.addEventListener('change', actualizarNinos);
 actualizarNinos();
 actualizarHoras();
 actualizarEstadoVentana();
+actualizarModoPocitos();
 setInterval(actualizarEstadoVentana, 60000);
 
 function isoLocal(d) {
@@ -315,6 +335,12 @@ function mostrarConfirmacion(reserva) {
 
 form.addEventListener('submit', async e => {
   e.preventDefault();
+  if (localActual() === 'montevideo') {
+    showError('Pocitos se reserva por WhatsApp al 099 560 402.');
+    const aviso = document.getElementById('avisoPocitosWa');
+    if (aviso) aviso.hidden = false;
+    return;
+  }
   if (formEnviando) return; // evita doble clic / doble Enter
   if (!localAbiertoAhora()) {
     showError(estadoVentana.mensaje || 'Las reservas online están cerradas ahora. Volvé a partir de las 00:00.');
