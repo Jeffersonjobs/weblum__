@@ -503,7 +503,7 @@ async function crearReservaInterna(datos) {
   if (!horasDia.length) return { error: 'Los lunes estamos cerrados. Elegí de martes a domingo.' };
   if (!horasDia.includes(hora)) return { error: 'Elegí uno de los horarios disponibles: 19:00, 19:30 o 20:00.' };
   if (!Number.isFinite(personasNum) || personasNum < 1 || personasNum > MAX_PERSONAS) {
-    return { error: 'Las reservas online son para grupos de hasta 8 personas. Para más de 8, escribinos por WhatsApp al 099 560 402.' };
+    return { error: 'Las reservas online son para grupos de hasta 8 personas. Para más de 8, escribinos por WhatsApp al 099 268 333.' };
   }
   if (conNinos) {
     if (!Number.isFinite(sillasAltas) || sillasAltas < 1) sillasAltas = 1;

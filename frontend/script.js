@@ -336,7 +336,7 @@ function mostrarConfirmacion(reserva) {
 form.addEventListener('submit', async e => {
   e.preventDefault();
   if (localActual() === 'montevideo') {
-    showError('Pocitos se reserva por WhatsApp al 099 560 402.');
+    showError('Pocitos se reserva por WhatsApp al 099 268 333.');
     const aviso = document.getElementById('avisoPocitosWa');
     if (aviso) aviso.hidden = false;
     return;
